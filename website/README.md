@@ -68,7 +68,7 @@ or standalone `docs/`; runtime and bundled skill changes remain releasable.
   used for the light/dark footer attribution. The header keeps Fensu's wordmark with a small
   linked SQLStack byline; the hero remains Fensu-only.
 - Inter and IBM Plex Mono are self-hosted under `public/fonts/` with their license notices.
-- `public/assets/og-fensu-social.png` is the sharing image. It uses the original raster mark and
+- `public/assets/og-fensu-card.png` is the sharing image. It uses the original raster mark and
   homepage headline on a near-black background, not an application screenshot. Important content
   stays within the centered 630-pixel square of the 1200 × 630 image for small square previews.
   The previous image remains available for cached links.
