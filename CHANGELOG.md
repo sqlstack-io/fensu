@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.3](https://github.com/sqlstack-io/fensu/compare/v0.31.2...v0.31.3) (2026-11-29)
+
+
+### Documentation
+
+* link SQLTide to sqltide.io in the README ([#145](https://github.com/sqlstack-io/fensu/issues/145)) ([3aeee36](https://github.com/sqlstack-io/fensu/commit/3aeee367ca77fb510609750906e8f7ee0c94028e))
+
 ## [0.31.2](https://github.com/sqlstack-io/fensu/compare/v0.31.1...v0.31.2) (2026-11-23)
 
 
