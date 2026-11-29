@@ -124,4 +124,4 @@ covering reachability, explicit dynamic roots, and adoption caveats.
 
 - [SQLBuild](https://sqlbuild.com) — SQL transformations with compile-time checks, end-to-end tests, and safe renames.
 - [SQLClean](https://sqlclean.io) — Fast SQL linting and deterministic formatting.
-- [SQLTide](https://docs.streambuild.dev) — Build, replay, and safely deploy ClickHouse streaming pipelines with SQL.
+- [SQLTide](https://sqltide.io) — Build, replay, and safely deploy ClickHouse streaming pipelines with SQL.
