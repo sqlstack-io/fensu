@@ -124,4 +124,6 @@ covering reachability, explicit dynamic roots, and adoption caveats.
 
 - [SQLBuild](https://sqlbuild.com) — SQL transformations with compile-time checks, end-to-end tests, and safe renames.
 - [SQLClean](https://sqlclean.io) — Fast SQL linting and deterministic formatting.
+- [SQLBabel](https://sqlbabel.io) — Translate Snowflake, Databricks, BigQuery and Postgres SQL to DuckDB, with every rule proven against real warehouse results.
+- [SQLLoad](https://sqlload.io) — Load databases, files, APIs and Kafka into your warehouse with exact types and bounded memory.
 - [SQLTide](https://sqltide.io) — Build, replay, and safely deploy ClickHouse streaming pipelines with SQL.
