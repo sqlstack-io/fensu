@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.4](https://github.com/sqlstack-io/fensu/compare/v0.31.3...v0.31.4) (2026-11-29)
+
+
+### Documentation
+
+* list SQLBabel and SQLLoad in the README ([#147](https://github.com/sqlstack-io/fensu/issues/147)) ([508bc68](https://github.com/sqlstack-io/fensu/commit/508bc68371f3aa82445dc50189f03153a2d72bfe))
+
 ## [0.31.3](https://github.com/sqlstack-io/fensu/compare/v0.31.2...v0.31.3) (2026-11-29)
 
 
