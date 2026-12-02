@@ -1,5 +1,7 @@
 //! Run Python-authored rules over one versioned native Rust fact payload.
 
+use std::time::Duration;
+
 use fensu_policy::lifecycle::constants::CUSTOM_HOST_PROTOCOL_VERSION;
 use fensu_policy::lifecycle::models::{
     CustomHostInvocation, CustomHostOutputLimits, CustomHostRequest,
@@ -15,6 +17,7 @@ use crate::hosting::constants::{
 
 pub(crate) fn run_rust_custom_rule_host(
     payload: RustCustomRulePayload,
+    timeout_seconds: Option<u64>,
 ) -> Result<RustCustomRuleResponse, String> {
     verify_authoring_version()?;
     let program = python_executable()?;
@@ -30,7 +33,7 @@ pub(crate) fn run_rust_custom_rule_host(
     let response = run_custom_host::<_, RustCustomRuleResponse>(CustomHostInvocation {
         program: &program,
         arguments: &arguments,
-        timeout: RUST_HOST_TIMEOUT,
+        timeout: timeout_seconds.map_or(RUST_HOST_TIMEOUT, Duration::from_secs),
         output_limits: CustomHostOutputLimits {
             stdout_bytes: RUST_HOST_STDOUT_LIMIT,
             stderr_bytes: RUST_HOST_STDERR_LIMIT,

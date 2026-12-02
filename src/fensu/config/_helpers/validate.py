@@ -15,6 +15,7 @@ from fensu.config.constants import (
     CONFIG_ROLE_NAMES,
     CONFIG_TOP_LEVEL_KEYS,
     CONTRACT_BEHAVIORS,
+    CUSTOM_HOST_TIMEOUT_CONFIG_KEY,
     DEAD_CODE_CONFIG_FILES,
     DEFAULT_TARGET_ROOT,
     DOUBLE_PATH_SEPARATOR,
@@ -22,6 +23,7 @@ from fensu.config.constants import (
     EVALUATION_CONFIG_KEYS,
     EVALUATION_INCLUDE_CONFIG_KEY,
     INVALID_UI_KIT_PATH_PARTS,
+    MAX_CUSTOM_HOST_TIMEOUT_SECONDS,
     MAX_THRESHOLD_VALUE,
     PATH_SEPARATOR,
     PYTHON_ANALYZER,
@@ -88,6 +90,7 @@ def validate_config(*, raw: Mapping[str, object], analyzer: AnalyzerId | None = 
             )
         if test_layout not in {layout.value for layout in TestLayout}:
             raise ConfigValidationError("Config key test_layout must be 'mirrored' or 'colocated'.")
+    _validate_custom_host_timeout(value=raw.get(CUSTOM_HOST_TIMEOUT_CONFIG_KEY), analyzer=analyzer)
     _validate_optional_string_sequence(name="tooling", value=raw.get("tooling"))
     generated: object = raw.get("generated")
     _validate_optional_string_sequence(name="generated", value=generated)
@@ -311,6 +314,25 @@ def _normalize_web_threshold_table(
         normalized[canonical] = normalized[alias]
         del normalized[alias]
     return normalized
+
+
+def _validate_custom_host_timeout(*, value: object, analyzer: AnalyzerId | None) -> None:
+    if value is None:
+        return
+    if analyzer not in {AnalyzerId.RUST, AnalyzerId.TYPESCRIPT, AnalyzerId.SVELTE}:
+        raise ConfigValidationError(
+            f"Config key {CUSTOM_HOST_TIMEOUT_CONFIG_KEY} is supported only by Rust, "
+            "TypeScript and Svelte analyzers."
+        )
+    if (
+        not isinstance(value, int)
+        or isinstance(value, bool)
+        or not 1 <= value <= MAX_CUSTOM_HOST_TIMEOUT_SECONDS
+    ):
+        raise ConfigValidationError(
+            f"Config key {CUSTOM_HOST_TIMEOUT_CONFIG_KEY} must be an integer from 1 to "
+            f"{MAX_CUSTOM_HOST_TIMEOUT_SECONDS}."
+        )
 
 
 def _validate_top_level_keys(*, raw: Mapping[str, object]) -> None:

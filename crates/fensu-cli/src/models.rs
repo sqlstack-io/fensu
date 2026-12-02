@@ -97,6 +97,7 @@ pub(crate) struct Config {
     pub(crate) rule_options: toml::map::Map<String, toml::Value>,
     pub(crate) cache_enabled: bool,
     pub(crate) cache_require_cacheable: bool,
+    pub(crate) custom_host_timeout_seconds: Option<u64>,
     pub(crate) evaluation_include: Vec<String>,
     pub(crate) evaluation_exclude: Vec<String>,
     pub(crate) thresholds: HashMap<String, u32>,

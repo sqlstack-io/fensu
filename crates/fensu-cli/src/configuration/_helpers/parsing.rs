@@ -81,6 +81,10 @@ pub(crate) fn build(
             .and_then(|values| values.get("require_cacheable"))
             .and_then(toml::Value::as_bool)
             .unwrap_or(DEFAULT_CACHE_REQUIRE_CACHEABLE),
+        custom_host_timeout_seconds: table
+            .get("custom_host_timeout_seconds")
+            .and_then(toml::Value::as_integer)
+            .map(i64::unsigned_abs),
         evaluation_include: evaluation
             .map(|values| strings(values.get("include")))
             .unwrap_or_default(),

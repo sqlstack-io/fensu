@@ -126,6 +126,26 @@ def test_given_explicit_web_analyzer_when_building_then_accepts_test_layout(
             expected_error_fragment="supported only by TypeScript and Svelte analyzers",
         ),
         InvalidInMemoryConfigTestCase(
+            description="custom host timeout without an explicit hosted analyzer is rejected",
+            raw_config={"roots": ["src/pkg"], "custom_host_timeout_seconds": 60},
+            expected_error_type=ConfigValidationError,
+            expected_error_fragment="supported only by Rust, TypeScript and Svelte analyzers",
+        ),
+        InvalidInMemoryConfigTestCase(
+            description="a boolean custom host timeout is rejected, though Python bools are ints",
+            raw_config={"roots": ["src/pkg"], "custom_host_timeout_seconds": True},
+            expected_error_type=ConfigValidationError,
+            expected_error_fragment="must be an integer from 1 to 600",
+            analyzer=AnalyzerId.RUST,
+        ),
+        InvalidInMemoryConfigTestCase(
+            description="a custom host timeout above the cap is rejected",
+            raw_config={"roots": ["src/pkg"], "custom_host_timeout_seconds": 601},
+            expected_error_type=ConfigValidationError,
+            expected_error_fragment="must be an integer from 1 to 600",
+            analyzer=AnalyzerId.RUST,
+        ),
+        InvalidInMemoryConfigTestCase(
             description="web threshold alias without an explicit target is rejected",
             raw_config={"roots": ["src/pkg"], "thresholds": {"max_entry_statements": 40}},
             expected_error_type=ConfigValidationError,
@@ -150,6 +170,6 @@ def test_given_invalid_raw_mapping_when_building_then_raises_validation_error(
     test_case: InvalidInMemoryConfigTestCase,
 ) -> None:
     with pytest.raises(test_case.expected_error_type) as error:
-        build_config(raw=test_case.raw_config)
+        build_config(raw=test_case.raw_config, analyzer=test_case.analyzer)
 
     assert test_case.expected_error_fragment in str(error.value)

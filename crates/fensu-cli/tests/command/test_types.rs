@@ -154,6 +154,7 @@ pub(crate) struct RustCustomFailClosedTestCase {
     pub(crate) description: &'static str,
     pub(crate) manifest: &'static str,
     pub(crate) rule_suffix: &'static str,
+    pub(crate) config_suffix: &'static str,
     pub(crate) search_path: fn(&std::path::Path) -> std::ffi::OsString,
     pub(crate) expected_error: &'static str,
 }
@@ -413,6 +414,13 @@ pub(crate) struct WebCustomRuleTestCase {
     pub(crate) expected_location: &'static str,
     pub(crate) expected_message: &'static str,
     pub(crate) expected_count: usize,
+}
+
+pub(crate) struct WebCustomHostTimeoutTestCase {
+    pub(crate) description: &'static str,
+    pub(crate) timeout_seconds: u32,
+    pub(crate) expected_exit_code: i32,
+    pub(crate) expected_output: &'static str,
 }
 
 pub(crate) struct WebCustomCoverageTestCase {

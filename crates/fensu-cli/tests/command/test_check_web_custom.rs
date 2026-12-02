@@ -2,8 +2,8 @@ use crate::helpers::{
     poison_processes, require_workspace_python, run_internal_web_check_with, write,
 };
 use crate::test_types::{
-    WebCustomCacheTestCase, WebCustomCoverageTestCase, WebCustomPolicyTestCase,
-    WebCustomRoutingTestCase, WebCustomRuleTestCase,
+    WebCustomCacheTestCase, WebCustomCoverageTestCase, WebCustomHostTimeoutTestCase,
+    WebCustomPolicyTestCase, WebCustomRoutingTestCase, WebCustomRuleTestCase,
 };
 
 #[test]
@@ -85,6 +85,66 @@ fn given_selected_typescript_rule_when_checking_then_owned_facts_and_graph_emit_
             stdout.matches(test_case.expected_code).count(),
             test_case.expected_count,
             "{}: {stdout}",
+            test_case.description
+        );
+    }
+}
+
+#[test]
+fn given_slow_web_custom_rules_when_target_timeout_is_configured_then_it_bounds_the_host() {
+    let python = require_workspace_python!();
+    let test_cases = [
+        WebCustomHostTimeoutTestCase {
+            description: "rules outliving the target's timeout fail the check",
+            timeout_seconds: 1,
+            expected_exit_code: 2,
+            expected_output:
+                "Web custom-rule host failed: custom host exceeded its 1000ms execution timeout",
+        },
+        WebCustomHostTimeoutTestCase {
+            description: "rules finishing within the target's timeout complete the check",
+            timeout_seconds: 15,
+            expected_exit_code: 0,
+            expected_output: "Found 0 faults",
+        },
+    ];
+    for test_case in test_cases {
+        let repository = tempfile::tempdir().expect("temporary repository");
+        write(
+            repository.path().join("src/main.ts"),
+            "export const main: number = 1;\n",
+        );
+        write(
+            repository.path().join("rules/custom.py"),
+            "import time\nfrom fensu import AnalyzerId, Family, Fault, File, RuleContext, rule\ntime.sleep(2)\n@rule(code='XWEB004', family=Family.CUSTOM, slug='any-file', message='file seen', analyzers=(AnalyzerId.TYPESCRIPT,), cacheable=False)\ndef any_file(*, file: File, ctx: RuleContext) -> list[Fault]:\n    return []\n",
+        );
+        write(
+            repository.path().join("fensu.toml"),
+            &format!(
+                "[targets.web]\nanalyzer = \"typescript\"\nroots = [\"src\"]\ntests = []\ntooling = []\nrule_paths = [\"rules/custom.py\"]\nselect = [\"XWEB004\"]\ncustom_host_timeout_seconds = {}\n",
+                test_case.timeout_seconds
+            ),
+        );
+
+        let output = std::process::Command::new(env!("CARGO_BIN_EXE_fensu"))
+            .args(["check", "--no-color", "--no-cache"])
+            .current_dir(repository.path())
+            .env("FENSU_PYTHON", &python)
+            .output()
+            .expect("custom TypeScript check runs");
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let combined = format!("{stdout}{stderr}");
+
+        assert_eq!(
+            output.status.code(),
+            Some(test_case.expected_exit_code),
+            "{}: {combined}",
+            test_case.description
+        );
+        assert!(
+            combined.contains(test_case.expected_output),
+            "{}: {combined}",
             test_case.description
         );
     }
