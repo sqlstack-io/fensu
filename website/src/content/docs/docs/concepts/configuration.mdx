@@ -140,6 +140,8 @@ silently dropped key is how a typo quietly disables a rule.
 - `[evaluation]` accepts only `include` and `exclude`; when present, each is a
   non-empty list of repository-relative POSIX globs.
 - `[skills]` accepts only an optional non-empty `name`.
+- `custom_host_timeout_seconds` is accepted only by Rust, TypeScript, and Svelte
+  targets and must be an integer from 1 to 600.
 - Contract behaviors must be recognized.
 
 ## Top-level keys
@@ -166,6 +168,7 @@ silently dropped key is how a typo quietly disables a rule.
 | `rule_ignores` | array of tables | `[]` | Additive selector-and-path finding suppression with reasons. |
 | `evaluation` | table | evaluate all discovered files | Direct rule-evaluation include/exclude globs. |
 | `cache` | table | caching on | Result-cache settings for `fensu check`. |
+| `custom_host_timeout_seconds` | integer, 1 to 600 | `30` | Rust, TypeScript, and Svelte targets: seconds the target's custom rules may run before the check fails. |
 | `skills` | table | inferred identity | Generated agent-skill settings. |
 | `roles` | table of tables | none | Per-role threshold overrides. |
 | `contracts` | table | ten shipped patterns | Name-glob to behavior contracts. |

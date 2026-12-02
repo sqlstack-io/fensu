@@ -424,6 +424,7 @@ class InvalidInMemoryConfigTestCase:
     raw_config: dict[str, object]
     expected_error_type: type[Exception]
     expected_error_fragment: str
+    analyzer: AnalyzerId = AnalyzerId.PYTHON
 
 
 @dataclass(frozen=True)

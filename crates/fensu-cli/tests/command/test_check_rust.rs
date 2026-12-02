@@ -1006,6 +1006,7 @@ fn given_unavailable_rust_facts_when_custom_rule_is_selected_then_check_fails_cl
             description: "cargo cannot run",
             manifest: package,
             rule_suffix: "",
+            config_suffix: "",
             search_path: |empty| empty.as_os_str().to_owned(),
             expected_error: "FPRSL902 Rust analysis cannot run: cargo not found",
         },
@@ -1013,6 +1014,7 @@ fn given_unavailable_rust_facts_when_custom_rule_is_selected_then_check_fails_cl
             description: "workspace has Rust sources but no packages",
             manifest: "[workspace]\nmembers = []\nresolver = \"2\"\n",
             rule_suffix: "",
+            config_suffix: "",
             search_path: |_| std::env::var_os("PATH").unwrap_or_default(),
             expected_error: "Rust analysis found 0 Rust files, but the target has 1",
         },
@@ -1020,8 +1022,17 @@ fn given_unavailable_rust_facts_when_custom_rule_is_selected_then_check_fails_cl
             description: "host reply exceeds the capture limit",
             manifest: package,
             rule_suffix: "import sys\nsys.stdout.write('x' * (17 * 1024 * 1024))\n",
+            config_suffix: "",
             search_path: |_| std::env::var_os("PATH").unwrap_or_default(),
             expected_error: "stdout exceeded its 16777216-byte capture limit",
+        },
+        RustCustomFailClosedTestCase {
+            description: "host outlives the target's configured timeout",
+            manifest: package,
+            rule_suffix: "import time\ntime.sleep(3)\n",
+            config_suffix: "custom_host_timeout_seconds = 1\n",
+            search_path: |_| std::env::var_os("PATH").unwrap_or_default(),
+            expected_error: "custom host exceeded its 1000ms execution timeout",
         },
     ];
     for test_case in test_cases {
@@ -1041,7 +1052,10 @@ fn given_unavailable_rust_facts_when_custom_rule_is_selected_then_check_fails_cl
         );
         write(
             repository.path().join("fensu.toml"),
-            "[targets.rust]\nanalyzer = \"rust\"\nroots = [\"src\"]\ntests = []\ntooling = []\nrule_packs = [\"rust\"]\nrule_paths = [\"rules/custom.py\"]\nselect = [\"XRS006\"]\n",
+            &format!(
+                "[targets.rust]\nanalyzer = \"rust\"\nroots = [\"src\"]\ntests = []\ntooling = []\nrule_packs = [\"rust\"]\nrule_paths = [\"rules/custom.py\"]\nselect = [\"XRS006\"]\n{}",
+                test_case.config_suffix
+            ),
         );
 
         let output = std::process::Command::new(env!("CARGO_BIN_EXE_fensu"))

@@ -351,6 +351,18 @@ You enable custom rules like any other. The `X` family selector turns on all
 default-enabled custom rules; an exact code turns on a single rule (and is the only
 way to enable an `enabled_by_default=False` custom rule).
 
+For Rust, TypeScript, and Svelte targets, a target's custom rules run in one
+Python process per check. When they take longer than 30 seconds, the check fails
+with `custom host exceeded its 30000ms execution timeout`. Raise the limit for a
+large target with `custom_host_timeout_seconds`, up to 600:
+
+```toml
+[targets.rust]
+analyzer = "rust"
+roots = ["crates"]
+custom_host_timeout_seconds = 60
+```
+
 ## Testing rules
 
 Test a rule with the public harness rather than constructing internal objects. Each

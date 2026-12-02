@@ -48,9 +48,11 @@ const CONFIG_KEYS: &[&str] = &[
     "rule_ignores",
     "threshold_overrides",
     "cache",
+    "custom_host_timeout_seconds",
     "evaluation",
     "skills",
 ];
+const MAX_CUSTOM_HOST_TIMEOUT_SECONDS: i64 = 600;
 type ValidatedTargets = HashMap<String, (toml::map::Map<String, toml::Value>, AnalyzerId, String)>;
 
 pub(crate) fn validate(table: &toml::map::Map<String, toml::Value>) -> Result<(), String> {
@@ -81,6 +83,22 @@ pub(crate) fn validate_for_analyzer(
         }
         if !matches!(value.as_str(), Some("mirrored" | "colocated")) {
             return Err("Config key test_layout must be 'mirrored' or 'colocated'.".to_owned());
+        }
+    }
+    if let Some(value) = table.get("custom_host_timeout_seconds") {
+        if analyzer == AnalyzerId::Python {
+            return Err(
+                "Config key custom_host_timeout_seconds is supported only by Rust, TypeScript and Svelte analyzers."
+                    .to_owned(),
+            );
+        }
+        if !value
+            .as_integer()
+            .is_some_and(|seconds| (1..=MAX_CUSTOM_HOST_TIMEOUT_SECONDS).contains(&seconds))
+        {
+            return Err(format!(
+                "Config key custom_host_timeout_seconds must be an integer from 1 to {MAX_CUSTOM_HOST_TIMEOUT_SECONDS}."
+            ));
         }
     }
     for name in ["select", "warn", "ignore"] {
