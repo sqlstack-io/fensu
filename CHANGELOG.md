@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/sqlstack-io/fensu/compare/v0.31.4...v0.32.0) (2026-12-02)
+
+
+### Features
+
+* configure the custom-rule host timeout per target ([#149](https://github.com/sqlstack-io/fensu/issues/149)) ([8ca9f74](https://github.com/sqlstack-io/fensu/commit/8ca9f74f585b35a6c2e92db61728fb25a410747d))
+
 ## [0.31.4](https://github.com/sqlstack-io/fensu/compare/v0.31.3...v0.31.4) (2026-11-29)
 
 
