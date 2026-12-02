@@ -126,6 +126,12 @@ def test_given_explicit_web_analyzer_when_building_then_accepts_test_layout(
             expected_error_fragment="supported only by TypeScript and Svelte analyzers",
         ),
         InvalidInMemoryConfigTestCase(
+            description="custom host timeout without an explicit hosted analyzer is rejected",
+            raw_config={"roots": ["src/pkg"], "custom_host_timeout_seconds": 60},
+            expected_error_type=ConfigValidationError,
+            expected_error_fragment="supported only by Rust, TypeScript and Svelte analyzers",
+        ),
+        InvalidInMemoryConfigTestCase(
             description="web threshold alias without an explicit target is rejected",
             raw_config={"roots": ["src/pkg"], "thresholds": {"max_entry_statements": 40}},
             expected_error_type=ConfigValidationError,

@@ -631,6 +631,30 @@ fn given_invalid_explicit_targets_when_checking_then_configuration_fails_closed(
             expected_error: "must be 'mirrored' or 'colocated'",
         },
         InvalidCheckConfigTestCase {
+            description: "Python targets reject a custom host timeout",
+            config: "[targets.app]\nanalyzer = \"python\"\nroots = [\"src/pkg\"]\ncustom_host_timeout_seconds = 60\n",
+            expected_exit_code: 2,
+            expected_error: "custom_host_timeout_seconds is supported only by Rust, TypeScript and Svelte analyzers",
+        },
+        InvalidCheckConfigTestCase {
+            description: "custom host timeout must be at least one second",
+            config: "[targets.web]\nanalyzer = \"svelte\"\nrule_packs = [\"typescript\", \"sveltekit\"]\nroots = [\"src\"]\ncustom_host_timeout_seconds = 0\n",
+            expected_exit_code: 2,
+            expected_error: "custom_host_timeout_seconds must be an integer from 1 to 600",
+        },
+        InvalidCheckConfigTestCase {
+            description: "custom host timeout is capped",
+            config: "[targets.web]\nanalyzer = \"svelte\"\nrule_packs = [\"typescript\", \"sveltekit\"]\nroots = [\"src\"]\ncustom_host_timeout_seconds = 601\n",
+            expected_exit_code: 2,
+            expected_error: "custom_host_timeout_seconds must be an integer from 1 to 600",
+        },
+        InvalidCheckConfigTestCase {
+            description: "custom host timeout must be an integer",
+            config: "[targets.web]\nanalyzer = \"svelte\"\nrule_packs = [\"typescript\", \"sveltekit\"]\nroots = [\"src\"]\ncustom_host_timeout_seconds = \"60\"\n",
+            expected_exit_code: 2,
+            expected_error: "custom_host_timeout_seconds must be an integer from 1 to 600",
+        },
+        InvalidCheckConfigTestCase {
             description: "ownership roots cannot be empty",
             config: "[targets.app]\nanalyzer = \"python\"\nroots = [\"src/pkg\"]\nownership_roots = []\n",
             expected_exit_code: 2,

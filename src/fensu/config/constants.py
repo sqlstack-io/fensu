@@ -62,6 +62,8 @@ CACHE_ENABLED_CONFIG_KEY: str = "enabled"
 CACHE_REQUIRE_CACHEABLE_CONFIG_KEY: str = "require_cacheable"
 SKILLS_NAME_CONFIG_KEY: str = "name"
 DEFAULT_CACHE_REQUIRE_CACHEABLE: bool = False
+CUSTOM_HOST_TIMEOUT_CONFIG_KEY: str = "custom_host_timeout_seconds"
+MAX_CUSTOM_HOST_TIMEOUT_SECONDS: int = 600
 PYTHON_ANALYZER: AnalyzerId = AnalyzerId.PYTHON
 DEFAULT_TARGET_ROOT: str = "."
 DEAD_CODE_CONFIG_FILES: frozenset[str] = frozenset({"fensu.toml", "pyproject.toml"})
@@ -112,6 +114,7 @@ CONFIG_TOP_LEVEL_KEYS: frozenset[str] = frozenset(
         "rule_ignores",
         "threshold_overrides",
         "cache",
+        "custom_host_timeout_seconds",
         "evaluation",
         "skills",
     }

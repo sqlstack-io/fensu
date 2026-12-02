@@ -465,13 +465,16 @@ fn evaluate_rust_target(request: EvaluationRequest<'_>) -> Result<TargetEvaluati
                 ownership_relative_parts: source.ownership_relative_parts.clone(),
             })
             .collect();
-        let custom = run_rust_custom_rule_host(RustCustomRulePayload {
-            target: config.target.clone(),
-            show_warnings,
-            cache_enabled,
-            facts: analysis.facts,
-            subjects,
-        })?;
+        let custom = run_rust_custom_rule_host(
+            RustCustomRulePayload {
+                target: config.target.clone(),
+                show_warnings,
+                cache_enabled,
+                facts: analysis.facts,
+                subjects,
+            },
+            config.custom_host_timeout_seconds,
+        )?;
         validate_rust_custom_response(&custom, &source_paths)?;
         cacheable &= custom.cacheable;
         custom_codes.extend(custom.blocking_codes);
@@ -758,15 +761,18 @@ fn evaluate_parser_target(request: EvaluationRequest<'_>) -> Result<TargetEvalua
                 ownership_relative_parts: source.ownership_relative_parts.clone(),
             })
             .collect();
-        let custom = run_web_custom_rule_host(WebCustomRulePayload {
-            target: config.target.clone(),
-            show_warnings,
-            cache_enabled,
-            facts: fact_payload
-                .clone()
-                .ok_or_else(|| "Web custom facts were not collected.".to_owned())?,
-            subjects,
-        })?;
+        let custom = run_web_custom_rule_host(
+            WebCustomRulePayload {
+                target: config.target.clone(),
+                show_warnings,
+                cache_enabled,
+                facts: fact_payload
+                    .clone()
+                    .ok_or_else(|| "Web custom facts were not collected.".to_owned())?,
+                subjects,
+            },
+            config.custom_host_timeout_seconds,
+        )?;
         let source_paths = sources
             .iter()
             .map(|source| source.target_path.as_str())

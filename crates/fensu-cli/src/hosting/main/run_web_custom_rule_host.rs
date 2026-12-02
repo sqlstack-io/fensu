@@ -1,5 +1,7 @@
 //! Run Python-authored rules over one versioned native web fact payload.
 
+use std::time::Duration;
+
 use fensu_policy::lifecycle::constants::CUSTOM_HOST_PROTOCOL_VERSION;
 use fensu_policy::lifecycle::models::{
     CustomHostInvocation, CustomHostOutputLimits, CustomHostRequest,
@@ -13,6 +15,7 @@ use crate::hosting::constants::{WEB_HOST_STDERR_LIMIT, WEB_HOST_STDOUT_LIMIT, WE
 
 pub(crate) fn run_web_custom_rule_host(
     payload: WebCustomRulePayload,
+    timeout_seconds: Option<u64>,
 ) -> Result<WebCustomRuleResponse, String> {
     verify_authoring_version()?;
     let program = python_executable()?;
@@ -28,7 +31,7 @@ pub(crate) fn run_web_custom_rule_host(
     let response = run_custom_host::<_, WebCustomRuleResponse>(CustomHostInvocation {
         program: &program,
         arguments: &arguments,
-        timeout: WEB_HOST_TIMEOUT,
+        timeout: timeout_seconds.map_or(WEB_HOST_TIMEOUT, Duration::from_secs),
         output_limits: CustomHostOutputLimits {
             stdout_bytes: WEB_HOST_STDOUT_LIMIT,
             stderr_bytes: WEB_HOST_STDERR_LIMIT,
