@@ -9,6 +9,14 @@
 @font-face {
   font-family: 'Space Grotesk';
   font-style: normal;
+  font-weight: 300 600;
+  font-display: swap;
+  src: url('fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
   font-weight: 700;
   font-display: swap;
   src: url('fonts/space-grotesk-bold.woff2') format('woff2');
@@ -90,7 +98,7 @@ h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
 .site-header { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--faint-line); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 80px; gap: 24px; }
 .brand-lockup { display: grid; flex: none; }
-.brand-byline { display: flex; align-items: center; min-height: 24px; margin-inline-start: 44%; color: var(--muted); font-size: 11px; line-height: 14px; text-decoration: none; white-space: nowrap; }
+.brand-byline { display: flex; align-items: center; min-height: 24px; margin-inline-start: 44%; color: var(--muted); font: 500 11px/14px 'Space Grotesk', Inter, sans-serif; text-decoration: none; white-space: nowrap; }
 .brand { display: inline-flex; flex: none; }
 .brand img { height: 30px; width: auto; }
 .brand .logo-dark, .icon-sun { display: none; }
