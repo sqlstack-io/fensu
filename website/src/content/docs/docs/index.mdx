@@ -3,6 +3,8 @@ title: "Fensu (フェンス)"
 description: "Executable architecture rules for Python, Rust, TypeScript, and Svelte repositories."
 ---
 
+import MapPreview from '../../../components/MapPreview.astro';
+
 <p className="text-right text-sm italic text-gray-500 dark:text-gray-400">
   Fensu means "fence" in Japanese.
 </p>
@@ -36,23 +38,16 @@ you declared.
 
 <CardGroup cols={2}>
   <Card title="Layers and boundaries" icon="layer-group">
-    Which modules and packages may import which. Absolute imports only, no star
-    imports, no reaching into a sibling's internals, no importing from tooling at
-    runtime.
+    Which modules may import which: absolute imports, no sibling internals, no tooling.
   </Card>
   <Card title="Module roles" icon="folder-tree">
-    What each kind of file may contain and where it may live. `models.py` holds
-    models, `types.py` holds types, `main/` holds orchestrators, `_helpers/` holds
-    phases, `classes/` holds one class each.
+    Where each file lives: `models.py`, `types.py`, `main/`, `_helpers/`, and `classes/`.
   </Card>
   <Card title="Function shape" icon="ruler-combined">
-    Size caps on orchestrators, explicit dataflow, keyword-only arguments,
-    mutate-only-if-returned, and no hidden control flow buried in comprehensions.
+    Orchestrator size caps, explicit dataflow, keyword-only args, and clean comprehensions.
   </Card>
   <Card title="Naming contracts" icon="signature">
-    Names that must mean what they claim. Validators raise or pass, predicates
-    return booleans, queries and conversions return values, and iterator names
-    produce iterators.
+    Names match behavior: validators raise or pass, predicates return `bool`, iterators yield.
   </Card>
 </CardGroup>
 
@@ -100,10 +95,7 @@ call flow.
 - [`fensu map`](/cli/map) helps you see that shape again, as a deterministic
   downstream or upstream call tree with clickable `path:line` locations.
 
-<Frame caption="fensu map run_map">
-  <img className="block dark:hidden" src="/fensu_map_example_light_white.png" alt="A fensu map call tree for run_map, showing resolved project calls with path and line locations, an unresolved parameter call, depth-limit markers, and a cycle marker." />
-  <img className="hidden dark:block" src="/fensu_map_example.png" alt="A fensu map call tree for run_map, showing resolved project calls with path and line locations, an unresolved parameter call, depth-limit markers, and a cycle marker." />
-</Frame>
+<MapPreview />
 
 `fensu map` works on any Python repository and does not require Fensu configuration.
 It resolves calls it can prove and marks dynamic seams as unresolved rather than
@@ -140,10 +132,8 @@ follows are the rules your CI enforces.
 
 ## Battle-tested
 
-Fensu is not a tool built for an imagined problem. Earlier versions of these checks
-ran unnamed for months, first in workplace codebases and then in
+Fensu's defaults were forged in real production codebases, including
 [sqlbuild](https://github.com/sqlstack-io/sqlbuild), a 100k+ line Python project.
-That hard-won structure is what shaped the defaults.
 
 ## Get started
 

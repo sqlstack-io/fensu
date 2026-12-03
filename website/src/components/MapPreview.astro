@@ -1,0 +1,21 @@
+---
+/* Crisp, theme-native call-tree preview matching `fensu map` terminal output. */
+---
+<figure class="sqb-frame fensu-map-frame">
+  <div class="fensu-map-bar" aria-hidden="true">
+    <span class="fensu-map-prompt">$</span>
+    <span class="fensu-map-cmd">fensu map process_order</span>
+  </div>
+  <pre class="fensu-map-preview" tabindex="0" aria-label="Example fensu map call tree for process_order showing resolved calls with path and line locations, an unresolved parameter call, depth-limit markers, and a cycle marker"><code><span class="fm-fn">process_order(...)</span>  <span class="fm-loc">src/shop/orders/main/process.py:18</span>
+<span class="fm-tree">├── </span><span class="fm-fn">load_config(...)</span>  <span class="fm-loc">src/shop/config/main/load.py:15</span>
+<span class="fm-tree">│   ├── </span><span class="fm-fn">locate(...)</span>  <span class="fm-loc">src/shop/config/_helpers/find.py:13</span>  <span class="fm-dim">(depth limit)</span>
+<span class="fm-tree">│   ├── </span><span class="fm-fn">parse(...)</span>  <span class="fm-loc">src/shop/config/_helpers/parse.py:14</span>  <span class="fm-dim">(depth limit)</span>
+<span class="fm-tree">│   └── </span><span class="fm-fn">validate(...)</span>  <span class="fm-loc">src/shop/config/_helpers/check.py:19</span>  <span class="fm-dim">(depth limit)</span>
+<span class="fm-tree">├── </span><span class="fm-fn">reserve_stock(...)</span>  <span class="fm-loc">src/shop/stock/main/reserve.py:12</span>
+<span class="fm-tree">│   ├── </span><span class="fm-fn">client(...)</span>  <span class="fm-loc">src/shop/stock/main/reserve.py:24</span>  <span class="fm-warn">(unresolved parameter call)</span>
+<span class="fm-tree">│   └── </span><span class="fm-fn">allocate(...)</span>  <span class="fm-loc">src/shop/stock/_helpers/alloc.py:11</span>
+<span class="fm-tree">│       ├── </span><span class="fm-fn">check(...)</span>  <span class="fm-loc">src/shop/stock/_helpers/alloc.py:34</span>  <span class="fm-dim">(depth limit)</span>
+<span class="fm-tree">│       └── </span><span class="fm-fn">allocate(...)</span>  <span class="fm-loc">src/shop/stock/_helpers/alloc.py:11</span>  <span class="fm-cycle">(cycle)</span>
+<span class="fm-tree">└── </span><span class="fm-fn">record_receipt(...)</span>  <span class="fm-loc">src/shop/orders/_helpers/receipts.py:16</span></code></pre>
+  <figcaption>Deterministic call tree with clickable locations, dynamic seams, depth limits, and cycles.</figcaption>
+</figure>

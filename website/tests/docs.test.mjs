@@ -121,8 +121,8 @@ for (const colorScheme of ['light', 'dark']) {
           await expect.poll(() => table.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
         }
       }
-      await expect(page.locator('.sqb-frame img:visible')).toHaveCount(1);
-      expect(await page.locator('.sqb-frame img:visible').evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
+      await expect(page.locator('.sqb-frame .fensu-map-preview')).toBeVisible();
+      await expect(page.locator('.sqb-frame .fensu-map-preview')).toContainText('process_order(...)');
       if (mobile) {
         expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
         await page.getByRole('button', { name: 'Menu', exact: true }).tap();

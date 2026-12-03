@@ -10,6 +10,7 @@
     "dev": "astro dev",
     "preview": "astro preview",
     "check:links": "python3 scripts/check_links.py dist",
+    "check:style": "python3 scripts/check_docs_style.py",
     "test": "playwright test"
   },
   "dependencies": {

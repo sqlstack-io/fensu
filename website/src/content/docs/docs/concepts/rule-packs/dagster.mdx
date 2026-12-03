@@ -155,7 +155,7 @@ exact codes.
 
 | Code | Policy | Checks |
 | --- | --- | --- |
-| `FPDG001` | dagster-asset-package-layout | Asset packages use `assets.py` and `main.py` without legacy pipeline files. |
+| `FPDG001` | dagster-asset-package-layout | Asset packages use `assets.py` and `main.py` without extra pipeline files. |
 | `FPDG002` | dagster-assets-module-shape | `assets.py` exposes one asset, multi-asset, or asset factory and no private helpers. |
 | `FPDG003` | dagster-assets-delegate-to-main | Asset callbacks import and directly delegate to the sibling `main.py`. |
 | `FPDG004` | dagster-main-module-shape | Dagster `main.py` contains imports and one `main()` with an explicit result contract. |

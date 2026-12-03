@@ -16,18 +16,14 @@ def check(*, repository: Repository, ctx: RuleContext) -> list[Fault]: ...
 
 The context groups its surface into current-file facts, project/tree facts, an
 architecture graph, text and syntax analysis, fault construction, position helpers,
-and configuration. Legacy Python callbacks may ignore the context and walk their
-`ast.Module` directly when they need unrestricted Python AST access.
+and configuration. Python AST callbacks (`module: ast.Module`) may also walk the
+AST directly when they need unrestricted Python AST access.
 
 ## `ctx.facts`
 
 Backend-neutral semantic facts for the current file, computed once and shared by all
-rules through a single traversal.
-
-The semantic fact contracts and author-facing models are public Python APIs;
-production fact extraction is owned by the native Rust implementation. Raw Python
-AST, syntax, and relation artifacts remain lazy CPython capabilities, materialized
-only when a custom rule needs those surfaces.
+rules. Raw Python AST, syntax, and relation views are created only when a rule reads
+them.
 
 | Call | Returns | Purpose |
 | --- | --- | --- |

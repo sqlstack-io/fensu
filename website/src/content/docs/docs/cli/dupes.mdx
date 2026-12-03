@@ -382,29 +382,13 @@ Python classes only.
 
 ## Acting on findings
 
-A genuine duplicate is evidence, not only a cleanup task. Two copies of one
-behaviour often point to wider drift: a missing shared owner, two subsystems
-implementing one concept, logic on the wrong side of a boundary, or copies that
-have already diverged.
-
-1. **Check for divergence first.** Run `--diff` to see whether a fix reached only
-   one copy. A difference found only in one copy may be a bug in the others, as
-   in the cancelled-order example above. Look at nearby clusters in the same
-   modules for a larger pattern.
-2. **Record the diagnosis before consolidating.** Consolidation removes the only
-   deterministic signal of the underlying drift, and the wider problem is much
-   harder to find once the duplicate is gone. Note why the copy existed in the
-   review, handoff, or an issue, and fix the root cause when it is in scope.
-3. **Consolidate duplication you introduce or touch.** Run
-   `fensu dupes --since origin/main` before review, and merge genuine copies
-   into one shared owner. Report unrelated duplication rather than refactoring
-   it as part of an unrelated change.
-4. **Allowlist intentional mirrors with a reason.** When copies must stay, record
-   them in [`[dupes].allowlist`](#allowlist) or as a
-   [contract exemption](#contract-exemptions) instead of forcing a merge.
-
-Generated [agent skills](/cli/skills) include the same guidance, so agents run
-`fensu dupes --since origin/main` before review and treat findings the same way.
+Run `fensu dupes --since origin/main --diff` before review: check for divergence
+first, consolidate copies you introduce or touch into a shared owner, and record
+intentional mirrors in [`[dupes].allowlist`](#allowlist) or
+[contract exemptions](#contract-exemptions). See
+[Duplicated code](/concepts/duplicated-code) for the full diagnosis and
+consolidation workflow; generated [agent skills](/cli/skills) include the same
+guidance.
 
 ## Exit codes
 

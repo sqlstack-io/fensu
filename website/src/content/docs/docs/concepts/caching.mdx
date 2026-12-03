@@ -7,9 +7,8 @@ description: "How Fensu's persistent result cache works: what invalidates it, wh
 re-evaluating files whose inputs have not changed. On a large repository this
 turns a multi-second check into a fast one without changing a single output byte.
 
-The cache lives in a SQLite database at `.fensu/cache/v2.db` in the repository
-root. Add `.fensu/cache/` to your `.gitignore`; do not ignore the complete
-`.fensu/` namespace. Older schema files are not reused and can be deleted.
+The cache lives in `.fensu/cache/` in the repository root. Add `.fensu/cache/`
+to your `.gitignore`; do not ignore the entire `.fensu/` directory.
 
 ## The contract
 
