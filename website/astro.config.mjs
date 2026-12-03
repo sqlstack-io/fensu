@@ -6,6 +6,7 @@ import starlightLlmsTxt from 'starlight-llms-txt';
 import { sidebar, redirects } from './src/navigation.mjs';
 import { fensuDark, fensuLight } from './src/code-themes.mjs';
 import mintlifyContent from './src/mintlify-content.mjs';
+import fingerprintAssets from './src/fingerprint-assets.mjs';
 
 export default defineConfig({
   site: 'https://fensu.io',
@@ -65,5 +66,5 @@ export default defineConfig({
       projectName: 'Fensu',
       description: 'Fensu enforces code boundaries and repository structure with executable rules.',
     })],
-  })],
+  }), fingerprintAssets()],
 });
