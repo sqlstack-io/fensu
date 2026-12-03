@@ -3,7 +3,8 @@
 The homepage at `/` and documentation at `/docs/` build as one Astro/Starlight site, using the
 same layout foundations as SQLBuild and SQLClean with Fensu's original logo and orange accent.
 
-- `public/index.html`, `public/styles.css` and `public/site.js`: semantic marketing homepage.
+- `public/index.html`, `public/styles.css` and `public/site.js`: semantic marketing homepage;
+  `public/fence.js` draws the hero mark and switches its real `fensu` output.
 - `src/content/docs/docs/`: the 24 MDX pages imported from
   [fensu-docs](https://github.com/sqlstack-io/fensu-docs) at commit
   `d88c7e748a492b19b453bd3b8b6b4a8a7637544b`, with trailing whitespace normalized.

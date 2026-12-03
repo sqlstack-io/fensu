@@ -32,17 +32,11 @@
     </script>
     <link rel="stylesheet" href="styles.css">
     <script src="site.js" defer></script>
+<script src="fence.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <svg class="icon-definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <symbol id="folder" viewBox="0 0 24 24"><path d="M3 5h6l2 3h10v12H3z"/></symbol>
-      <symbol id="file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5"/></symbol>
-      <symbol id="layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
-      <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></symbol>
-      <symbol id="shape" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="1"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol>
-    </svg>
-    <header class="site-header">
+        <header class="site-header">
       <div class="wrap header-inner">
         <div class="brand-lockup">
           <a class="brand" href="./" aria-label="Fensu home">
@@ -66,59 +60,49 @@
       </div>
     </header>
     <main id="main">
-      <div class="wrap">
-        <section class="hero" aria-labelledby="hero-title">
-          <div class="hero-copy">
-            <p class="eyebrow">Executable architecture rules</p>
-            <h1 id="hero-title"><span>Keep your</span> codebase in shape.</h1>
-            <p class="lede">Enforce boundaries, module roles and function shape. Make your repository conventions executable.</p>
-            <div class="actions">
-              <div class="command install"><code><span aria-hidden="true">$ </span>pip install fensu</code><button type="button" class="copy" data-copy="pip install fensu" aria-label="Copy install command" hidden>Copy</button></div>
-              <a class="button primary" href="/docs/quickstart/">Get started</a>
-              <a class="button" href="/docs/">Read the docs</a>
-            </div>
-          </div>
-          <figure class="architecture">
-            <p class="architecture-label">Structure is a contract</p>
-            <div class="tree-root"><svg aria-hidden="true"><use href="#folder"/></svg><code>config/</code></div>
-            <ul class="tree" aria-label="Files and directories inside config">
-              <li><svg aria-hidden="true"><use href="#folder"/></svg><code>main/</code></li>
-              <li><svg aria-hidden="true"><use href="#folder"/></svg><code>_helpers/</code></li>
-              <li><svg aria-hidden="true"><use href="#file"/></svg><code>models.py</code></li>
-              <li><svg aria-hidden="true"><use href="#file"/></svg><code>types.py</code></li>
-            </ul>
-            <figcaption>A Python domain, with explicit roles</figcaption>
-          </figure>
-        </section>
-        <ul class="languages" aria-label="Supported languages"><li>Python</li><li>Rust</li><li>TypeScript</li><li>Svelte</li></ul>
-        <section class="benefits" aria-labelledby="benefits-title">
-          <h2 id="benefits-title">Turn review comments into rules.</h2>
-          <div class="benefit-grid">
-            <article class="benefit"><div class="feature-icon"><svg aria-hidden="true"><use href="#layers"/></svg></div><div><h3>Boundaries</h3><p>Keep imports inside the layers you choose.</p></div></article>
-            <article class="benefit"><div class="feature-icon"><svg aria-hidden="true"><use href="#cube"/></svg></div><div><h3>Module roles</h3><p>Keep models, types and orchestration in their assigned modules.</p></div></article>
-            <article class="benefit"><div class="feature-icon"><svg aria-hidden="true"><use href="#shape"/></svg></div><div><h3>Function shape</h3><p>Keep orchestrators small and make dataflow explicit.</p></div></article>
-          </div>
-        </section>
-        <section id="how" class="workflow" aria-labelledby="workflow-title">
-          <h2 id="workflow-title">Adopt. Enforce. Understand.</h2>
-          <p class="section-intro">Start with the defaults. Make the rules your own.</p>
-          <ol class="steps">
-            <li><span class="step-number" aria-hidden="true">01</span><h3>Start with a structure</h3><div class="command"><code><span aria-hidden="true">$ </span>fensu init --yes</code><button class="copy" type="button" data-copy="fensu init --yes" aria-label="Copy initialization command" hidden>Copy</button></div><p>Adopt the defaults, then adapt the rules.</p><a class="detail-link" href="/docs/cli/init/">Initialize a repository <span aria-hidden="true">→</span></a></li>
-            <li><span class="step-number" aria-hidden="true">02</span><h3>Keep it consistent</h3><div class="command"><code><span aria-hidden="true">$ </span>fensu check</code><button class="copy" type="button" data-copy="fensu check" aria-label="Copy check command" hidden>Copy</button></div><p>Run the configured rules before changes land.</p><a class="detail-link" href="/docs/cli/check/">Read your first findings <span aria-hidden="true">→</span></a></li>
-            <li><span class="step-number" aria-hidden="true">03</span><h3>See the call flow</h3><div class="command"><code><span aria-hidden="true">$ </span>fensu map run_plan --depth 3</code><button class="copy" type="button" data-copy="fensu map run_plan --depth 3" aria-label="Copy Python call-map command" hidden>Copy</button></div><p>Trace proven Python calls. Mark unresolved seams.</p><a class="detail-link" href="/docs/cli/map/">Explore Python call maps <span aria-hidden="true">→</span></a></li>
-          </ol>
-        </section>
-        <section class="more" aria-labelledby="more-title">
-          <h2 id="more-title">Keep the rules close to the code.</h2>
-          <div class="more-grid">
-            <article><h3>Review duplicated code</h3><p>Ranked clusters across supported languages. Advisory, not a failing gate.</p><div class="command"><code><span aria-hidden="true">$ </span>fensu dupes --since origin/main</code><button class="copy" type="button" data-copy="fensu dupes --since origin/main" aria-label="Copy duplicate-detection command" hidden>Copy</button></div><a class="detail-link" href="/docs/cli/dupes/">Review duplicated code <span aria-hidden="true">→</span></a></article>
-            <article><h3>Give agents the same rules</h3><p>Generate guidance from your active ruleset.</p><div class="command"><code><span aria-hidden="true">$ </span>fensu skills</code><button class="copy" type="button" data-copy="fensu skills" aria-label="Copy agent-guidance command" hidden>Copy</button></div><a class="detail-link" href="/docs/cli/skills/">Generate agent guidance <span aria-hidden="true">→</span></a></article>
-          </div>
-          <p class="custom-rules"><a href="/docs/concepts/custom-rules/">Adapt the defaults. Add custom rules in Python. <span aria-hidden="true">→</span></a></p>
-        </section>
-        <section class="closing" aria-labelledby="closing-title"><h2 id="closing-title">Make architecture part of every change.</h2><div class="actions"><a class="button primary" href="/docs/quickstart/">Get started</a><a class="button" href="/docs/">Read the docs</a></div><p>Open source · Apache-2.0 · Python 3.12+</p></section>
-      </div>
-    </main>
+<div class="wrap">
+<section class="hero" aria-labelledby="hero-title">
+<div class="hero-copy">
+<p class="eyebrow">Python · Rust · TypeScript · Svelte · Free and open source</p>
+<h1 id="hero-title">Keep your codebase in shape.</h1>
+<p class="lede">Turn review comments into rules that every change has to pass.</p>
+<div class="actions">
+<div class="command install"><code><span aria-hidden="true">$ </span>pip install fensu</code><button type="button" class="copy" data-copy="pip install fensu" aria-label="Copy install command" hidden>Copy</button></div>
+<a class="button primary" href="/docs/quickstart/">Get started</a>
+<a class="button" href="https://github.com/sqlstack-io/fensu">View on GitHub</a>
+</div>
+</div>
+<div class="hero-visual hv-fence with-tree" data-fence="crook"><div class="fence-mark" role="tablist" aria-label="What Fensu checks"><button type="button" class="fence-label" role="tab" id="tab-bound" aria-controls="pane-bound" aria-selected="true" tabindex="0" data-side="-1">Boundaries</button><button type="button" class="fence-label" role="tab" id="tab-roles" aria-controls="pane-roles" aria-selected="false" tabindex="-1" data-side="-1">Module roles</button><button type="button" class="fence-label" role="tab" id="tab-shape" aria-controls="pane-shape" aria-selected="false" tabindex="-1" data-side="1">Function shape</button><button type="button" class="fence-label" role="tab" id="tab-clean" aria-controls="pane-clean" aria-selected="false" tabindex="-1" data-side="1">In shape</button></div><div class="hv-window"><div class="hv-bar" aria-hidden="true"><i></i><i></i><i></i><span>shop</span></div><div class="hv-panes"><pre class="terminal" role="tabpanel" id="pane-bound" aria-labelledby="tab-bound"><span class="ln tl dir" style="--hang:31ch"><span class="nm">src/shop/</span></span><span class="ln tl dir" style="--hang:31ch">├── <span class="nm">orders/</span></span><span class="ln tl hot" style="--hang:31ch">│   ├── <span class="nm">main/_place_order.py</span>   <span class="note">imports pay&#x27;s private helper</span></span><span class="ln tl " style="--hang:31ch">│   ├── <span class="nm">_helpers/validate.py</span>   <span class="note">private to orders</span></span><span class="ln tl " style="--hang:31ch">│   └── <span class="nm">models.py</span>              <span class="note">data only</span></span><span class="ln tl dir" style="--hang:31ch">└── <span class="nm">pay/</span></span><span class="ln tl " style="--hang:31ch">    ├── <span class="nm">main/_pay.py</span>           <span class="note">entry</span></span><span class="ln tl hot" style="--hang:31ch">    └── <span class="nm">_helpers/charge.py</span>     <span class="note">private to pay</span></span><span class="tl-rule" aria-hidden="true"></span><span class="ln" style="--hang:0ch"><span class="cmd">fensu check</span></span><span class="ln" style="--hang:8ch"><span class="code">FFL102</span>  import &#x27;shop.pay._helpers.charge&#x27; reaches into internal structure of &#x27;shop.pay&#x27;</span><span class="ln" style="--hang:0ch"> --&gt; src/shop/orders/main/_place_order.py:3:0</span><span class="ln" style="--hang:0ch">  |</span><span class="ln" style="--hang:0ch">3 | from shop.pay._helpers.charge import charge</span><span class="ln" style="--hang:0ch">  | <span class="code">^</span></span><span class="ln" style="--hang:0ch">  |</span><span class="ln" style="--hang:10ch"><span class="dim">  = help:</span> Import from classes, models, types, constants, exceptions, or a thin main/ entry.</span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch"><span class="strong">Found 1 fault</span></span></pre><pre class="terminal" role="tabpanel" id="pane-roles" aria-labelledby="tab-roles" hidden><span class="ln tl dir" style="--hang:31ch"><span class="nm">src/shop/</span></span><span class="ln tl dir" style="--hang:31ch">├── <span class="nm">orders/</span></span><span class="ln tl " style="--hang:31ch">│   ├── <span class="nm">main/_place_order.py</span>   <span class="note">entry</span></span><span class="ln tl " style="--hang:31ch">│   ├── <span class="nm">_helpers/validate.py</span>   <span class="note">private to orders</span></span><span class="ln tl hot" style="--hang:31ch">│   └── <span class="nm">models.py</span>              <span class="note">data only, but holds a function</span></span><span class="ln tl dir" style="--hang:31ch">└── <span class="nm">pay/</span></span><span class="ln tl " style="--hang:31ch">    ├── <span class="nm">main/pay.py</span>            <span class="note">entry</span></span><span class="ln tl " style="--hang:31ch">    └── <span class="nm">_helpers/charge.py</span>     <span class="note">private to pay</span></span><span class="tl-rule" aria-hidden="true"></span><span class="ln" style="--hang:0ch"><span class="cmd">fensu check</span></span><span class="ln" style="--hang:8ch"><span class="code">FFR001</span>  models role files may contain only structured runtime models</span><span class="ln" style="--hang:0ch"> --&gt; src/shop/orders/models.py:10:0</span><span class="ln" style="--hang:0ch">  |</span><span class="ln" style="--hang:0ch">10 | def order_total(orders: list[Order]) -&gt; int:</span><span class="ln" style="--hang:0ch">  | <span class="code">^</span></span><span class="ln" style="--hang:0ch">  |</span><span class="ln" style="--hang:10ch"><span class="dim">  = help:</span> Keep imports and public structured models only. Accepted models are dataclasses and Pydantic BaseModel subclasses; move functions and other declarations to their owning role module.</span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch"><span class="strong">Found 1 fault</span></span></pre><pre class="terminal" role="tabpanel" id="pane-shape" aria-labelledby="tab-shape" hidden><span class="ln tl dir" style="--hang:31ch"><span class="nm">src/shop/</span></span><span class="ln tl dir" style="--hang:31ch">├── <span class="nm">orders/</span></span><span class="ln tl " style="--hang:31ch">│   ├── <span class="nm">main/_place_order.py</span>   <span class="note">entry</span></span><span class="ln tl " style="--hang:31ch">│   ├── <span class="nm">_helpers/validate.py</span>   <span class="note">private to orders</span></span><span class="ln tl " style="--hang:31ch">│   └── <span class="nm">models.py</span>              <span class="note">data only</span></span><span class="ln tl dir" style="--hang:31ch">└── <span class="nm">pay/</span></span><span class="ln tl hot" style="--hang:31ch">    ├── <span class="nm">main/pay.py</span>            <span class="note">takes positional arguments</span></span><span class="ln tl " style="--hang:31ch">    └── <span class="nm">_helpers/charge.py</span>     <span class="note">private to pay</span></span><span class="tl-rule" aria-hidden="true"></span><span class="ln" style="--hang:0ch"><span class="cmd">fensu check</span></span><span class="ln" style="--hang:8ch"><span class="code">FFS120</span>  function with 2 parameters has 2 positional parameters</span><span class="ln" style="--hang:0ch"> --&gt; src/shop/pay/main/pay.py:4:0</span><span class="ln" style="--hang:0ch">  |</span><span class="ln" style="--hang:0ch">4 | def pay(order_id: str, cents: int) -&gt; str:</span><span class="ln" style="--hang:0ch">  | <span class="code">^</span></span><span class="ln" style="--hang:0ch">  |</span><span class="ln" style="--hang:10ch"><span class="dim">  = help:</span> Insert * before the first non-receiver parameter so every call argument names its meaning. Dunder methods are exempt.</span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch"><span class="strong">Found 1 fault</span></span></pre><pre class="terminal" role="tabpanel" id="pane-clean" aria-labelledby="tab-clean" hidden><span class="ln tl dir" style="--hang:31ch"><span class="nm">src/shop/</span></span><span class="ln tl dir" style="--hang:31ch">├── <span class="nm">orders/</span></span><span class="ln tl " style="--hang:31ch">│   ├── <span class="nm">main/_place_order.py</span>   <span class="note">entry</span></span><span class="ln tl " style="--hang:31ch">│   ├── <span class="nm">_helpers/validate.py</span>   <span class="note">private to orders</span></span><span class="ln tl " style="--hang:31ch">│   └── <span class="nm">models.py</span>              <span class="note">data only</span></span><span class="ln tl dir" style="--hang:31ch">└── <span class="nm">pay/</span></span><span class="ln tl " style="--hang:31ch">    ├── <span class="nm">main/pay.py</span>            <span class="note">entry</span></span><span class="ln tl " style="--hang:31ch">    └── <span class="nm">_helpers/charge.py</span>     <span class="note">private to pay</span></span><span class="tl-rule" aria-hidden="true"></span><span class="ln" style="--hang:0ch"><span class="cmd">fensu check</span></span><span class="ln" style="--hang:0ch"><span class="ok strong">Found 0 faults</span></span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch"><span class="cmd">fensu map place_order --depth 3</span></span><span class="ln" style="--hang:2ch">place_order(...)  src/shop/orders/main/_place_order.py:6</span><span class="ln" style="--hang:6ch">├── validate(...)  src/shop/orders/_helpers/validate.py:5</span><span class="ln" style="--hang:6ch">└── pay(...)  src/shop/pay/main/pay.py:4</span><span class="ln" style="--hang:10ch">    └── charge(...)  src/shop/pay/_helpers/charge.py:1</span></pre></div></div></div>
+</section>
+</div>
+<section id="how" class="workflow" aria-labelledby="workflow-title">
+<div class="wrap">
+<div class="section-head">
+<h2 id="workflow-title">Adopt. Enforce. Understand.</h2>
+<p>Start from the defaults, check every change, then see how the code fits together.</p>
+</div>
+<div class="steps">
+<p class="step-group">Adopt</p>
+<div class="step"><div class="step-text"><span class="num">01 · Start</span><h3>Start from a structure that works</h3><p><code>fensu init</code> finds your package, writes <code>fensu.toml</code> with every rule on, and checks once.</p><p class="more"><a href="/docs/cli/init/">Initialise a repository <span aria-hidden="true">→</span></a></p></div><pre class="terminal"><span class="ln" style="--hang:0ch"><span class="cmd">fensu init --yes --name shop</span></span><span class="ln" style="--hang:0ch"><span class="dim">-&gt;</span> Empty repository</span><span class="ln" style="--hang:0ch">    Created src/shop/__init__.py</span><span class="ln" style="--hang:0ch">    Created tests/</span><span class="ln" style="--hang:0ch">    Wrote fensu.toml</span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch"><span class="dim">-&gt;</span> Found 0 faults</span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch">Updated Fensu skill files:</span><span class="ln" style="--hang:0ch">  .opencode/skills/fensu-shop/SKILL.md</span><span class="ln" style="--hang:0ch">  .claude/skills/fensu-shop/SKILL.md</span><span class="ln" style="--hang:0ch">  .agents/skills/fensu-shop/SKILL.md</span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch"><span class="dim">-&gt;</span> Next</span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch">    fensu check            run anytime</span><span class="ln" style="--hang:0ch">    fensu rule FFA001      inspect any code in the output</span></pre></div>
+<p class="step-group">Enforce</p>
+<div class="step"><div class="step-text"><span class="num">02 · Check</span><h3>Boundaries, roles and shape in one run</h3><p>One run checks every rule. Each fault names the contract it breaks and the usual fix.</p><p class="more"><a href="/docs/cli/check/">Read your first faults <span aria-hidden="true">→</span></a></p></div><pre class="terminal"><span class="ln" style="--hang:0ch"><span class="cmd">fensu check</span></span><span class="ln" style="--hang:8ch"><span class="code">FFL102</span>  import &#x27;shop.pay._helpers.charge&#x27; reaches into internal structure of &#x27;shop.pay&#x27;</span><span class="ln" style="--hang:0ch"> --&gt; src/shop/orders/main/_place_order.py:3:0</span><span class="ln" style="--hang:0ch">  |</span><span class="ln" style="--hang:0ch">3 | from shop.pay._helpers.charge import charge</span><span class="ln" style="--hang:0ch">  | <span class="code">^</span></span><span class="ln" style="--hang:0ch">  |</span><span class="ln" style="--hang:10ch"><span class="dim">  = help:</span> Import from classes, models, types, constants, exceptions, or a thin main/ entry.</span><span class="ln" style="--hang:0ch"><span class="dim">…</span></span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch"><span class="strong">Found 3 faults</span></span></pre></div>
+<div class="step"><div class="step-text"><span class="num">03 · Explain</span><h3>Look up any rule</h3><p><code>fensu rule</code> shows what a code checks and how this project configures it.</p><p class="more"><a href="/docs/cli/rule/">Inspect a rule <span aria-hidden="true">→</span></a></p></div><pre class="terminal"><span class="ln" style="--hang:0ch"><span class="cmd">fensu rule FFL102</span></span><span class="ln" style="--hang:8ch"><span class="code">FFL102</span> no-cross-package-internals</span><span class="ln" style="--hang:0ch"> </span><span class="ln" style="--hang:0ch">Authored metadata:</span><span class="ln" style="--hang:0ch">Family: layers</span><span class="ln" style="--hang:0ch">Severity: error</span><span class="ln" style="--hang:0ch">Kind: core</span><span class="ln" style="--hang:0ch">Pack: None</span><span class="ln" style="--hang:0ch">Alias: None</span><span class="ln" style="--hang:0ch">Analyzers: python</span><span class="ln" style="--hang:0ch">Enabled by default: yes</span><span class="ln" style="--hang:0ch">Execution owner: file</span><span class="ln" style="--hang:0ch">Cacheability: undeclared</span><span class="ln" style="--hang:0ch">Source: core</span><span class="ln" style="--hang:0ch">Message: cross-package imports must use public surfaces, not helpers or internals</span><span class="ln" style="--hang:0ch"><span class="dim">…</span></span></pre></div>
+<div class="step"><div class="step-text"><span class="num">04 · Agents</span><h3>Give agents the same rules</h3><p>Generate skills from your active rules, so coding agents follow them too.</p><p class="more"><a href="/docs/cli/skills/">Generate agent guidance <span aria-hidden="true">→</span></a></p></div><pre class="terminal"><span class="ln" style="--hang:0ch"><span class="cmd">fensu skills</span></span><span class="ln" style="--hang:0ch">Updated Fensu skill files:</span><span class="ln" style="--hang:0ch">  .opencode/skills/fensu-shop/SKILL.md</span><span class="ln" style="--hang:0ch">  .claude/skills/fensu-shop/SKILL.md</span><span class="ln" style="--hang:0ch">  .agents/skills/fensu-shop/SKILL.md</span></pre></div>
+<p class="step-group">Understand</p>
+<div class="step"><div class="step-text"><span class="num">05 · Map</span><h3>See how the code fits together</h3><p>Trace the Python calls Fensu can prove from any function.</p><p class="more"><a href="/docs/cli/map/">Explore call maps <span aria-hidden="true">→</span></a></p></div><pre class="terminal"><span class="ln" style="--hang:0ch"><span class="cmd">fensu map place_order --depth 3</span></span><span class="ln" style="--hang:2ch">place_order(...)  src/shop/orders/main/_place_order.py:6</span><span class="ln" style="--hang:6ch">├── validate(...)  src/shop/orders/_helpers/validate.py:5</span><span class="ln" style="--hang:6ch">└── pay(...)  src/shop/pay/main/pay.py:4</span><span class="ln" style="--hang:10ch">    └── charge(...)  src/shop/pay/_helpers/charge.py:1</span></pre></div>
+</div>
+<p class="caption">Each panel shows real <code>fensu</code> output on a small example project.</p>
+</div>
+</section>
+<section class="closing" aria-labelledby="closing-title">
+<div class="wrap">
+<h2 id="closing-title">Make architecture part of every change.</h2>
+<p class="closing-lede">Start with the defaults, then add your own rules in Python.</p>
+<div class="actions"><a class="button primary" href="/docs/quickstart/">Get started</a><a class="button" href="/docs/concepts/custom-rules/">Write a custom rule</a></div>
+<p>Open source · Apache-2.0 · Python 3.12+</p>
+</div>
+</section>
+</main>
     <footer class="wrap">
       <div class="footer-main"><span>Fensu</span><nav aria-label="Footer"><a href="/docs/">Docs</a><a href="https://github.com/sqlstack-io/fensu">GitHub</a><a href="https://pypi.org/project/fensu/">PyPI</a></nav></div>
       <div class="sqlstack-family">

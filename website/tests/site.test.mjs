@@ -18,18 +18,9 @@ test('navigation, keyboard focus and command copying work', async ({ page, conte
   await expect(page).toHaveURL(/#how$/);
   const heading = page.getByRole('heading', { name: 'Adopt. Enforce. Understand.' });
   expect((await heading.boundingBox()).y).toBeGreaterThan(60);
-  for (const [label, command] of [
-    ['Copy install command', 'pip install fensu'],
-    ['Copy initialization command', 'fensu init --yes'],
-    ['Copy check command', 'fensu check'],
-    ['Copy Python call-map command', 'fensu map run_plan --depth 3'],
-    ['Copy duplicate-detection command', 'fensu dupes --since origin/main'],
-    ['Copy agent-guidance command', 'fensu skills'],
-  ]) {
-    await page.getByRole('button', { name: label, exact: true }).click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
-    await expect(page.getByRole('status')).toContainText(command);
-  }
+  await page.getByRole('button', { name: 'Copy install command', exact: true }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pip install fensu');
+  await expect(page.getByRole('status')).toContainText('pip install fensu');
 });
 
 for (const colorScheme of ['light', 'dark']) {
@@ -44,9 +35,8 @@ for (const colorScheme of ['light', 'dark']) {
       await page.goto('/');
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
-      await expect(page.getByRole('heading', { name: 'Turn review comments into rules.', exact: true })).toBeVisible();
-      await expect(page.getByText('Trace proven Python calls. Mark unresolved seams.')).toBeVisible();
-      await expect(page.getByText(/Advisory, not a failing gate/)).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Adopt. Enforce. Understand.', exact: true })).toBeVisible();
+      await expect(page.getByRole('tabpanel')).toContainText('FFL102');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       expect(await page.locator('.brand img:visible').count()).toBe(1);
       if (mobile) expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
@@ -69,6 +59,20 @@ for (const colorScheme of ['light', 'dark']) {
     });
   }
 }
+
+test('the hero tabs show each fault and the clean run', async ({ page }) => {
+  await page.goto('/');
+  const tabs = page.getByRole('tablist', { name: 'What Fensu checks' });
+  await expect(tabs.getByRole('tab')).toHaveText(['Boundaries', 'Module roles', 'Function shape', 'In shape']);
+  for (const [name, text] of [['Module roles', 'FFR001'], ['Function shape', 'FFS120'], ['In shape', 'Found 0 faults'], ['Boundaries', 'FFL102']]) {
+    await tabs.getByRole('tab', { name }).click();
+    await expect(tabs.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel')).toContainText(text);
+  }
+  await tabs.getByRole('tab', { name: 'Boundaries' }).press('ArrowDown');
+  await expect(tabs.getByRole('tab', { name: 'Module roles' })).toBeFocused();
+  await expect(page.getByRole('tabpanel')).toContainText('FFR001');
+});
 
 test('theme selection updates the whole page and persists', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -105,6 +109,7 @@ test('content and links remain available without JavaScript', async ({ browser, 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Keep your codebase in shape.');
   await expect(page.getByRole('link', { name: 'Get started', exact: true }).first()).toHaveAttribute('href', '/docs/quickstart/');
   await expect(page.getByRole('button', { name: 'Copy install command' })).toBeHidden();
+  await expect(page.getByText('FFL102').first()).toBeVisible();
   await context.close();
 });
 
