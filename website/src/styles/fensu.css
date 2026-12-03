@@ -513,3 +513,98 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex='0']:foc
 	color: var(--sqb-muted);
 	font-size: 13px;
 }
+
+.fensu-map-frame {
+	background: var(--sqb-code-bg);
+}
+
+.fensu-map-bar {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 1rem;
+	border-bottom: 1px solid var(--sqb-line);
+	font-family: var(--sl-font-mono);
+	font-size: 12.5px;
+	color: var(--sqb-muted);
+}
+
+.fensu-map-prompt {
+	color: var(--sqb-primary);
+	user-select: none;
+}
+
+.fensu-map-cmd {
+	color: var(--sqb-fg);
+}
+
+.fensu-map-preview {
+	margin: 0;
+	padding: 1rem 1.25rem;
+	overflow-x: auto;
+	background: transparent;
+	border: 0;
+	font-family: var(--sl-font-mono);
+	font-size: 12.5px;
+	line-height: 1.5;
+	color: var(--sqb-fg);
+}
+
+.fensu-map-preview code {
+	background: transparent !important;
+	padding: 0 !important;
+	border: 0 !important;
+	font-size: inherit;
+}
+
+.fensu-map-preview .fm-tree {
+	color: #798394;
+}
+
+.fensu-map-preview .fm-fn {
+	color: #4dd6c4;
+}
+
+.fensu-map-preview .fm-loc {
+	color: #9ba1ac;
+}
+
+.fensu-map-preview .fm-warn {
+	color: #e3b341;
+}
+
+.fensu-map-preview .fm-cycle {
+	color: #c79bf0;
+}
+
+.fensu-map-preview .fm-dim {
+	color: #9ba1ac;
+}
+
+:root[data-theme='light'] .fensu-map-preview .fm-tree {
+	color: #626a76;
+}
+
+:root[data-theme='light'] .fensu-map-preview .fm-fn {
+	color: #0f766e;
+}
+
+:root[data-theme='light'] .fensu-map-preview .fm-loc {
+	color: #434a55;
+}
+
+:root[data-theme='light'] .fensu-map-preview .fm-warn {
+	color: #9a6700;
+}
+
+:root[data-theme='light'] .fensu-map-preview .fm-cycle {
+	color: #7c3aed;
+}
+
+:root[data-theme='light'] .fensu-map-preview .fm-dim {
+	color: #626a76;
+}
+
+.fensu-map-frame figcaption {
+	border-top: 1px solid var(--sqb-line);
+}

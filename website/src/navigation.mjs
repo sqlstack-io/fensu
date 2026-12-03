@@ -22,7 +22,7 @@ export const sidebar = [
       { label: 'TypeScript and SvelteKit', slug: 'docs/concepts/analyzers/typescript-sveltekit' },
     ] },
   ] },
-  { label: 'CLI Reference', items: [
+  { label: 'CLI Reference', collapsed: true, items: [
     { label: 'Overview', slug: 'docs/cli' },
     ...['check', 'dupes', 'init', 'map', 'rule', 'skills', 'target'].map((command) => ({ label: `fensu ${command}`, slug: `docs/cli/${command}` })),
   ] },
