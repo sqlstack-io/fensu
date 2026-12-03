@@ -5,9 +5,10 @@ test('navigation, keyboard focus and command copying work', async ({ page, conte
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
   const mainNav = page.getByRole('navigation', { name: 'Main', exact: true });
-  await expect(mainNav.getByRole('link')).toHaveText(['How it works', 'Docs', 'Quickstart', '']);
+  await expect(mainNav.getByRole('link')).toHaveText(['How it works', 'Docs', 'Quickstart', '', '']);
   const github = mainNav.getByRole('link', { name: 'Fensu on GitHub' });
   await expect(github).toHaveAttribute('href', 'https://github.com/sqlstack-io/fensu');
+  await expect(mainNav.getByRole('link', { name: 'Fensu on Discord' })).toHaveAttribute('href', 'https://discord.com/invite/gATNYuBK6');
   await expect(mainNav.getByRole('link', { name: 'Quickstart' })).toHaveAttribute('href', '/docs/quickstart/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();

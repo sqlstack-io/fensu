@@ -31,7 +31,10 @@ export default defineConfig({
       { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
       { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://fensu.io/assets/og-fensu-card.png' } },
     ],
-    social: [{ icon: 'github', label: 'Fensu on GitHub', href: 'https://github.com/sqlstack-io/fensu' }],
+    social: [
+      { icon: 'github', label: 'Fensu on GitHub', href: 'https://github.com/sqlstack-io/fensu' },
+      { icon: 'discord', label: 'Fensu on Discord', href: 'https://discord.com/invite/gATNYuBK6' },
+    ],
     components: {
       PageFrame: './src/components/PageFrame.astro',
       TwoColumnContent: './src/components/TwoColumnContent.astro',
