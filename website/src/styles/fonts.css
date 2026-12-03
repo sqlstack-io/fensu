@@ -40,3 +40,11 @@
 	font-display: swap;
 	src: url('/fonts/dejavu-sans-mono-diagram.woff2') format('woff2');
 }
+
+@font-face {
+	font-family: 'Space Grotesk';
+	font-style: normal;
+	font-weight: 300 700;
+	font-display: swap;
+	src: url('/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
+}
