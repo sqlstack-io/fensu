@@ -8,6 +8,7 @@ use crate::models;
 pub(crate) fn check(file: &models::SourceFile, syntax: &syn::File) -> Vec<models::Violation> {
     let mut visitor = FunctionVisitor {
         functions: Vec::new(),
+        trait_implementation: false,
     };
     visitor.visit_file(syntax);
     let mut violations: Vec<models::Violation> = Vec::new();
@@ -21,30 +22,39 @@ struct DeclaredFunction {
     name: String,
     return_type: Option<syn::Type>,
     line: usize,
+    trait_implementation: bool,
 }
 
 struct FunctionVisitor {
     functions: Vec<DeclaredFunction>,
+    trait_implementation: bool,
 }
 
 impl<'ast> Visit<'ast> for FunctionVisitor {
+    fn visit_item_impl(&mut self, node: &'ast syn::ItemImpl) {
+        let previous = std::mem::replace(&mut self.trait_implementation, node.trait_.is_some());
+        syn::visit::visit_item_impl(self, node);
+        self.trait_implementation = previous;
+    }
+
     fn visit_item_fn(&mut self, node: &'ast syn::ItemFn) {
-        self.functions.push(declared_function(&node.sig));
+        self.functions.push(declared_function(&node.sig, false));
         syn::visit::visit_item_fn(self, node);
     }
 
     fn visit_impl_item_fn(&mut self, node: &'ast syn::ImplItemFn) {
-        self.functions.push(declared_function(&node.sig));
+        self.functions
+            .push(declared_function(&node.sig, self.trait_implementation));
         syn::visit::visit_impl_item_fn(self, node);
     }
 
     fn visit_trait_item_fn(&mut self, node: &'ast syn::TraitItemFn) {
-        self.functions.push(declared_function(&node.sig));
+        self.functions.push(declared_function(&node.sig, false));
         syn::visit::visit_trait_item_fn(self, node);
     }
 }
 
-fn declared_function(signature: &syn::Signature) -> DeclaredFunction {
+fn declared_function(signature: &syn::Signature, trait_implementation: bool) -> DeclaredFunction {
     let return_type = match &signature.output {
         syn::ReturnType::Default => None,
         syn::ReturnType::Type(_, inner) => Some(inner.as_ref().clone()),
@@ -53,6 +63,7 @@ fn declared_function(signature: &syn::Signature) -> DeclaredFunction {
         name: signature.ident.to_string(),
         return_type,
         line: signature.ident.span().start().line,
+        trait_implementation,
     }
 }
 
@@ -60,9 +71,10 @@ fn contract_violation(
     file: &models::SourceFile,
     function: &DeclaredFunction,
 ) -> Vec<models::Violation> {
-    if function
-        .name
-        .starts_with(constants::DISCOURAGED_GETTER_PREFIX)
+    if !function.trait_implementation
+        && function
+            .name
+            .starts_with(constants::DISCOURAGED_GETTER_PREFIX)
     {
         return contract_case(
             file,
