@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-import sys
 from pathlib import Path
 
 DOCS_ROOT = Path(__file__).resolve().parents[1] / "src" / "content" / "docs" / "docs"
