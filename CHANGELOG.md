@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.1](https://github.com/sqlstack-io/fensu/compare/v0.32.0...v0.32.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **rust:** preserve trait-defined getter names ([#158](https://github.com/sqlstack-io/fensu/issues/158)) ([6481fed](https://github.com/sqlstack-io/fensu/commit/6481fed685d0fe3b2831b3ccdafc27dd20648eff))
+
 ## [0.32.0](https://github.com/sqlstack-io/fensu/compare/v0.31.4...v0.32.0) (2026-12-02)
 
 
