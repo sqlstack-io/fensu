@@ -115,7 +115,7 @@ fn consumer_graph(nodes: &[ModuleNode<'_>], package: &str) -> Vec<BTreeSet<usize
         let Some(syntax) = node.file.syntax.file.as_ref() else {
             continue;
         };
-        for (target, _) in reference_paths::collect(syntax, &node.file.source, package) {
+        for (target, _) in reference_paths::collect(syntax, &node.file.source, package, false) {
             let Some(owner) = referenced_module(nodes, &target) else {
                 continue;
             };

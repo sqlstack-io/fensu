@@ -41,6 +41,7 @@ struct HelperType {
 struct CrateSources {
     package: String,
     dependency_roots: BTreeMap<String, String>,
+    proc_macro_root: Option<path::PathBuf>,
     files: Vec<models::SourceFile>,
 }
 
@@ -103,6 +104,16 @@ fn crate_sources(
     Some(CrateSources {
         package,
         dependency_roots: workspace_crate.reference_roots(workspace_crates),
+        proc_macro_root: workspace_crate
+            .targets
+            .iter()
+            .find(|target| {
+                !target.test
+                    && target
+                        .kinds
+                        .contains(&constants::PROC_MACRO_TARGET_KIND.to_owned())
+            })
+            .map(|target| target.entry_path.clone()),
         files: scan.files,
     })
 }
@@ -119,9 +130,12 @@ impl VisibilityIndex {
             };
             let current_module = reference_paths::module_path(&crate_sources.package, file);
             let source_domain = domain_identity(file, &current_module, &self.ownership_roots);
-            for (target, line) in
-                reference_paths::collect(syntax, &file.source, &crate_sources.package)
-            {
+            for (target, line) in reference_paths::collect(
+                syntax,
+                &file.source,
+                &crate_sources.package,
+                crate_sources.proc_macro_root.as_ref() == Some(&file.path),
+            ) {
                 let target = normalize_dependency_root(target, &crate_sources.dependency_roots);
                 if targets_bare_crate_surface(&target, &crate_sources.package, &module_visibility)
                     && !is_crate_root(file)
