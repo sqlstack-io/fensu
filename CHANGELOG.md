@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.33.1](https://github.com/sqlstack-io/fensu/compare/v0.33.0...v0.33.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **rust:** resolve bare proc-macro root importers ([#162](https://github.com/sqlstack-io/fensu/issues/162)) ([8cfa29b](https://github.com/sqlstack-io/fensu/commit/8cfa29bbea0c6b298af528dbd2359b81651ea91e))
+
 ## [0.33.0](https://github.com/sqlstack-io/fensu/compare/v0.32.1...v0.33.0) (2026-12-17)
 
 
