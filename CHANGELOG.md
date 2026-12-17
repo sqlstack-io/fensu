@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.33.2](https://github.com/sqlstack-io/fensu/compare/v0.33.1...v0.33.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **ci:** verify unchanged pending release pull requests ([#166](https://github.com/sqlstack-io/fensu/issues/166)) ([eb79b21](https://github.com/sqlstack-io/fensu/commit/eb79b21f762c2cc5b4d8beaae8d24ebae9f47668))
+* **dupes:** ignore declarative Python module registration ([#164](https://github.com/sqlstack-io/fensu/issues/164)) ([b93b186](https://github.com/sqlstack-io/fensu/commit/b93b1863f6fc2ad4e4e30273b743c5dc006e421c))
+
 ## [0.33.1](https://github.com/sqlstack-io/fensu/compare/v0.33.0...v0.33.1) (2026-12-17)
 
 
