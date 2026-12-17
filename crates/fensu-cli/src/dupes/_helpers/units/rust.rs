@@ -7,6 +7,7 @@ use proc_macro2::{Delimiter, LineColumn, Spacing, TokenStream, TokenTree};
 use quote::ToTokens;
 use syn::{Attribute, Block, ImplItem, Item, Signature, TraitItem, Type, Visibility};
 
+use crate::dupes::_helpers::units::registration::is_module_registration;
 use crate::dupes::constants::{
     PLACEHOLDER_BYTE, PLACEHOLDER_BYTE_STRING, PLACEHOLDER_CHAR, PLACEHOLDER_IDENTIFIER,
     PLACEHOLDER_LIFETIME, PLACEHOLDER_NUMBER, PLACEHOLDER_STRING,
@@ -346,6 +347,9 @@ impl Scanner<'_> {
         signature: &Signature,
         block: &Block,
     ) {
+        if is_module_registration(signature, block) {
+            return;
+        }
         let start = signature.fn_token.span.start();
         let close = block.brace_token.span.close().start();
         let first = self
