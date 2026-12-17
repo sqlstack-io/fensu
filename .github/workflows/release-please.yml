@@ -51,22 +51,41 @@ jobs:
 
       - name: Resolve release pull request
         id: release_pr
-        if: steps.release.outputs.prs_created == 'true'
+        if: steps.release.outputs.release_created != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_PRS: ${{ steps.release.outputs.prs }}
         run: |
-          number="$(jq -r '.[0].number // empty' <<< "${RELEASE_PRS}")"
-          branch="$(jq -r '.[0].headBranchName // empty' <<< "${RELEASE_PRS}")"
+          number="$(jq -r '.[0].number // empty' <<< "${RELEASE_PRS:-[]}")"
+          branch="$(jq -r '.[0].headBranchName // empty' <<< "${RELEASE_PRS:-[]}")"
+          if [[ -z "${number}" && -z "${branch}" ]]; then
+            pending_prs="$(gh pr list --repo "${GITHUB_REPOSITORY}" \
+              --base main --state open --label 'autorelease: pending' \
+              --head release-please--branches--main--components--fensu \
+              --json number,headRefName)"
+            count="$(jq length <<< "${pending_prs}")"
+            if [[ "${count}" == 0 ]]; then
+              echo "No pending release pull request to verify"
+              exit 0
+            fi
+            if [[ "${count}" != 1 ]]; then
+              echo "Expected exactly one pending release pull request" >&2
+              exit 1
+            fi
+            number="$(jq -r '.[0].number' <<< "${pending_prs}")"
+            branch="$(jq -r '.[0].headRefName' <<< "${pending_prs}")"
+          fi
           if [[ -z "${number}" || -z "${branch}" ]]; then
             echo "Release Please did not return a pull request number and branch" >&2
             exit 1
           fi
           pr_json="$(gh pr view "${number}" --repo "${GITHUB_REPOSITORY}" \
-            --json baseRefName,baseRefOid,headRefName)"
+            --json baseRefName,baseRefOid,headRefName,isCrossRepository,state)"
           if [[ "$(jq -r .baseRefName <<< "${pr_json}")" != "main" \
-            || "$(jq -r .headRefName <<< "${pr_json}")" != "${branch}" ]]; then
-            echo "Release pull request branches do not match Release Please output" >&2
+            || "$(jq -r .headRefName <<< "${pr_json}")" != "${branch}" \
+            || "$(jq -r .isCrossRepository <<< "${pr_json}")" != false \
+            || "$(jq -r .state <<< "${pr_json}")" != OPEN ]]; then
+            echo "Release pull request must be open with matching branches in this repository" >&2
             exit 1
           fi
           head_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${branch}" \
@@ -77,14 +96,14 @@ jobs:
           echo "head_sha=${head_sha}" >> "${GITHUB_OUTPUT}"
 
       - uses: actions/checkout@v5
-        if: steps.release.outputs.prs_created == 'true'
+        if: steps.release_pr.outputs.number != ''
         with:
           ref: ${{ steps.release_pr.outputs.base_sha }}
           path: trusted-base
           persist-credentials: false
 
       - uses: actions/checkout@v5
-        if: steps.release.outputs.prs_created == 'true'
+        if: steps.release_pr.outputs.number != ''
         with:
           ref: ${{ steps.release_pr.outputs.head_sha }}
           path: release-head
@@ -92,7 +111,7 @@ jobs:
           token: ${{ steps.delivery-token.outputs.token }}
 
       - name: Validate release metadata and source provenance
-        if: steps.release.outputs.prs_created == 'true'
+        if: steps.release_pr.outputs.number != ''
         working-directory: trusted-base
         env:
           BASE_SHA: ${{ steps.release_pr.outputs.base_sha }}
@@ -127,15 +146,15 @@ jobs:
           fi
 
       - uses: astral-sh/setup-uv@v6
-        if: steps.release.outputs.prs_created == 'true'
+        if: steps.release_pr.outputs.number != ''
 
       - uses: dtolnay/rust-toolchain@master
-        if: steps.release.outputs.prs_created == 'true'
+        if: steps.release_pr.outputs.number != ''
         with:
           toolchain: 1.95.0
 
       - name: Refresh release lockfiles
-        if: steps.release.outputs.prs_created == 'true'
+        if: steps.release_pr.outputs.number != ''
         working-directory: release-head
         env:
           RELEASE_BRANCH: ${{ steps.release_pr.outputs.branch }}
@@ -152,7 +171,7 @@ jobs:
           git push origin "HEAD:${RELEASE_BRANCH}"
 
       - name: Validate refreshed release metadata
-        if: steps.release.outputs.prs_created == 'true'
+        if: steps.release_pr.outputs.number != ''
         working-directory: trusted-base
         env:
           BASE_SHA: ${{ steps.release_pr.outputs.base_sha }}
@@ -161,7 +180,7 @@ jobs:
             --repo ../release-head --base "${BASE_SHA}" --head HEAD
 
       - name: Run required release checks
-        if: steps.release.outputs.prs_created == 'true'
+        if: steps.release_pr.outputs.number != ''
         working-directory: release-head
         env:
           GH_TOKEN: ${{ github.token }}
