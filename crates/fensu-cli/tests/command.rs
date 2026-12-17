@@ -26,6 +26,8 @@ mod test_check_web_boundaries;
 mod test_check_web_custom;
 #[path = "command/test_check_web_layout.rs"]
 mod test_check_web_layout;
+#[path = "command/test_pyo3_boundary.rs"]
+mod test_pyo3_boundary;
 #[path = "command/test_rule.rs"]
 mod test_rule;
 #[path = "command/test_rust_file_placement.rs"]

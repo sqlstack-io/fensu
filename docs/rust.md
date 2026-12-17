@@ -22,10 +22,33 @@ set the target's `root` to that project directory. Paths in target settings are 
 that target root. Cargo discovers workspace membership, package identities, library and binary
 targets, and integration-test targets. No crate inventory is required.
 
-The pack enables all implemented Rust rules by default.
+The pack enables its default rules with `select = ["FPRS"]`. Opt-in rules require
+their exact code in `select` or `warn`.
 Use `select`, `warn`, `ignore`, `rule_exceptions`, and
 `rule_ignores` as for other analyzers. Rust exceptions identify an exact `.rs` file or
 `Cargo.toml`, and `.rs` exceptions can be narrowed to named items.
+
+## Keep Python kwargs out of Rust calls
+
+Enable `FPRSL107` to require non-test Rust callers to use typed functions instead of
+calling a PyO3 `#[pyfunction]` that accepts `**kwargs` or a `PyDict` argument:
+
+```toml
+[targets.rust]
+analyzer = "rust"
+roots = ["crates"]
+select = ["FPRS", "FPRSL107"]
+```
+
+Keep dictionary unpacking in the Python entry wrapper, then call a typed Rust function.
+Python calls and `pyo3::wrap_pyfunction!` registration remain allowed. Import aliases,
+workspace re-exports and dictionary type aliases retain the entry's identity.
+
+The rule fails closed when a kwargs entry is taken as a Rust value, referenced in macro
+tokens, or defined in a macro definition or invocation. Each diagnostic explains the uncertainty;
+move that code to ordinary typed Rust functions. Fensu does not run build scripts or
+procedural macros to expand consumer code. Integration tests and `#[cfg(test)]` trees
+are excluded.
 
 ## Symbol-scoped exceptions
 

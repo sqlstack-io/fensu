@@ -1,7 +1,7 @@
 //! Rust rule thresholds, names, and analyzer contract identities.
 
 pub const PARSER_CONTRACT_VERSION: &str = "rust-syn-workspace-v1";
-pub const CACHE_CONTRACT_VERSION: &str = "rust-rules-v8";
+pub const CACHE_CONTRACT_VERSION: &str = "rust-rules-v9";
 pub const FACT_SCHEMA_VERSION: &str = "rust-facts-v1";
 pub const METADATA_SETUP_CODE: &str = "RSL901";
 pub const CARGO_UNAVAILABLE_CODE: &str = "RSL902";
