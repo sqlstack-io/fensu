@@ -7,6 +7,8 @@ from fensu.config.types import AnalyzerId
 from fensu.rules.authoring.models import RuleConstraint, RuleOption, RuleSpec
 from fensu.rules.authoring.types import ExecutionOwner, Family, RuleKind, Threshold
 
+_OPT_IN_IMPLEMENTATIONS: frozenset[str] = frozenset({"RSL107"})
+
 _IMPLEMENTATION_CODES: tuple[str, ...] = (
     "RSA103",
     "RSH001",
@@ -31,6 +33,7 @@ _IMPLEMENTATION_CODES: tuple[str, ...] = (
     "RSL104",
     "RSL105",
     "RSL106",
+    "RSL107",
     "RSL110",
     "RSL301",
     "RSL302",
@@ -189,6 +192,7 @@ _MESSAGES: dict[str, str] = {
     "RSR312": "_helpers/ containers hold a bounded number of buckets",
     "RSR602": "workspace crates stay below the configured code-line limit",
     "RSL106": "embedded file paths are literal and remain inside the including source domain",
+    "RSL107": "Rust callers use typed functions instead of kwargs Python entries",
     "RSH002": "non-doc comments are not allowed",
     "RSS012": "tuple types keep a bounded number of positional elements",
     "RSL104": "underscore-prefixed Rust main entries remain inside their owning domain",
@@ -216,6 +220,12 @@ _REMEDIATIONS: dict[str, str] = {
     "RSL106": (
         "Embed an existing file using a literal path within the including source domain; "
         "source-root files cannot embed resources."
+    ),
+    "RSL107": (
+        "Call a typed Rust function directly and keep dictionary unpacking in the Python entry "
+        "wrapper. Rust calls and value references to kwargs/PyDict pyfunctions are forbidden. "
+        "Macro tokens referencing one and macro_rules defining one fail closed because "
+        "their expansions cannot be proved safe. PyO3 wrap_pyfunction! registration is allowed."
     ),
     "RSH002": "Use clear names or move lasting explanation into docs or tests.",
     "RSS012": "Replace the tuple with a named struct whose fields name each position.",
@@ -274,6 +284,7 @@ def rust_rules() -> tuple[RuleSpec, ...]:
             kind=RuleKind.PACK,
             pack=RUST_RULE_PACK,
             implementation_code=implementation,
+            enabled_by_default=implementation not in _OPT_IN_IMPLEMENTATIONS,
             options=_OPTIONS.get(implementation, ()),
             constraints=_CONSTRAINTS.get(implementation, ()),
             thresholds=_THRESHOLDS.get(implementation, ()),

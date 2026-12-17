@@ -6,7 +6,7 @@ use crate::constants;
 use crate::models;
 use crate::rules::_helpers::functions::shape_project;
 use crate::rules::_helpers::imports::embedded_files;
-use crate::rules::_helpers::imports::{layers, visibility};
+use crate::rules::_helpers::imports::{layers, pyo3_boundary, visibility};
 use crate::rules::_helpers::repository::configured_paths;
 use crate::rules::_helpers::repository::crate_contents;
 use crate::rules::_helpers::repository::crate_size;
@@ -203,5 +203,6 @@ fn architecture_checks(
     let mut violations =
         visibility::check_workspace(repo_root, workspace_crates, &config.ownership_roots);
     violations.extend(shape_project::check_workspace(repo_root, workspace_crates));
+    violations.extend(pyo3_boundary::check(workspace_crates));
     violations
 }

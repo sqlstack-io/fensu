@@ -157,7 +157,7 @@ def test_given_native_web_packs_when_building_catalogue_then_each_pack_is_standa
     [
         NativeRustPackCatalogueTestCase(
             description="Rust pack exposes every structure-engine identity",
-            expected_rule_count=123,
+            expected_rule_count=124,
         )
     ],
     ids=lambda case: case.description,
@@ -190,6 +190,8 @@ def test_given_rust_pack_when_building_catalogue_then_registers_owned_project_po
     assert "_*.rs" in private_entry.constraints[0].values
     assert "publicly named" in public_entry.message
     assert "*.rs without a leading underscore" in public_entry.constraints[0].values
+    assert not by_code["FPRSL107"].enabled_by_default
+    assert not by_code["FPRSL107"].options
 
 
 @pytest.mark.parametrize(

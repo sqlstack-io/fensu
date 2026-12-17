@@ -81,6 +81,25 @@ Inspect any rule and its effective settings with:
 fensu rule FPRSS010 --target rust
 ```
 
+## Keep Python kwargs out of Rust calls
+
+Opt into `FPRSL107` by adding its exact code. The `FPRS` prefix alone does not enable it:
+
+```toml
+select = ["FPRS", "FPRSL107"]
+```
+
+Non-test Rust callers must use typed functions instead of calling a PyO3 `#[pyfunction]`
+that accepts `**kwargs` or a `PyDict` argument. Keep dictionary unpacking in the Python
+entry wrapper, then call a typed Rust function. Python calls and `pyo3::wrap_pyfunction!`
+registration remain allowed. Import aliases, workspace re-exports and dictionary type
+aliases retain the entry's identity.
+
+Taking a kwargs entry as a Rust value, referencing one in macro tokens, or defining one
+in a macro definition or invocation also reports a fault. These cases fail closed with a reason because
+their expansions or indirect calls cannot be proved safe. Fensu does not execute consumer
+build scripts or procedural macros. Integration tests and `#[cfg(test)]` trees are excluded.
+
 ## Custom Rust rules
 
 Custom Rust rules are authored in Python but run over immutable, serialized facts
