@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.33.0](https://github.com/sqlstack-io/fensu/compare/v0.32.1...v0.33.0) (2026-12-17)
+
+
+### Features
+
+* enforce typed Rust calls across PyO3 kwargs boundaries ([#160](https://github.com/sqlstack-io/fensu/issues/160)) ([e640cba](https://github.com/sqlstack-io/fensu/commit/e640cba32b629510c1e3fbbaccea97594d2386c7))
+
 ## [0.32.1](https://github.com/sqlstack-io/fensu/compare/v0.32.0...v0.32.1) (2026-12-14)
 
 
