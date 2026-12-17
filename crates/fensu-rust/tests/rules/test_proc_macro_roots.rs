@@ -27,6 +27,49 @@ fn given_proc_macro_roots_when_checking_then_only_thin_entries_are_allowed() {
             expected_violation_codes: vec![],
         },
         test_types::CheckRepoTestCase {
+            description: "proc-macro root is an importer of a crate-visible main entry",
+            repo_files: vec![
+                helpers::proc_macro_manifest(),
+                helpers::library_root(
+                    "mod entry;\n\n#[proc_macro_attribute]\npub fn decorate(attributes: TokenStream, item: TokenStream) -> TokenStream {\n    entry::main::expand_entry::expand_entry(attributes, item)\n}\n",
+                ),
+                test_types::RepoFile {
+                    path: "crates/example/src/entry/mod.rs".to_owned(),
+                    contents: "pub(crate) mod main;\n".to_owned(),
+                },
+                helpers::main_module("entry", "pub(crate) mod expand_entry;\n"),
+                test_types::RepoFile {
+                    path: "crates/example/src/entry/main/expand_entry.rs".to_owned(),
+                    contents: "pub(crate) fn expand_entry(_attributes: proc_macro::TokenStream, item: proc_macro::TokenStream) -> proc_macro::TokenStream {\n    item\n}\n".to_owned(),
+                },
+            ],
+            expected_violation_codes: vec![],
+        },
+        test_types::CheckRepoTestCase {
+            description: "an absolute dependency call does not use a same-named local main entry",
+            repo_files: vec![
+                helpers::proc_macro_manifest(),
+                helpers::library_root(
+                    "mod reading;\n\n#[proc_macro]\npub fn table(input: TokenStream) -> TokenStream {\n    ::reading::main::read_value::read_value(input)\n}\n",
+                ),
+                helpers::main_module("reading", "pub(crate) mod read_value;\n"),
+                helpers::entry("reading", "read_value", "read_value"),
+            ],
+            expected_violation_codes: vec!["RSL105"],
+        },
+        test_types::CheckRepoTestCase {
+            description: "an absolute dependency import does not use a same-named local main entry",
+            repo_files: vec![
+                helpers::proc_macro_manifest(),
+                helpers::library_root(
+                    "use ::reading::main::read_value::read_value;\n\nmod reading;\n\n#[proc_macro]\npub fn table(input: TokenStream) -> TokenStream {\n    read_value(input)\n}\n",
+                ),
+                helpers::main_module("reading", "pub(crate) mod read_value;\n"),
+                helpers::entry("reading", "read_value", "read_value"),
+            ],
+            expected_violation_codes: vec!["RSL105"],
+        },
+        test_types::CheckRepoTestCase {
             description: "twenty thin entries pass when non-entry lines stay under budget",
             repo_files: vec![
                 helpers::proc_macro_manifest(),

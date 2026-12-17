@@ -14,6 +14,7 @@ pub(crate) fn collect(
     syntax: &syn::File,
     source: &str,
     package: &str,
+    proc_macro_root: bool,
 ) -> Vec<(Vec<String>, usize)> {
     let mut visitor = ReferenceVisitor::default();
     visitor.visit_file(syntax);
@@ -21,7 +22,10 @@ pub(crate) fn collect(
     visitor
         .references
         .into_iter()
-        .map(|(target, line)| (normalize_root(target, package), line))
+        .map(|(target, line, absolute)| {
+            let local_root = (proc_macro_root && !absolute).then_some(syntax);
+            (normalize_root(target, package, local_root), line)
+        })
         .collect()
 }
 
@@ -42,9 +46,24 @@ pub(crate) fn module_path(package: &str, file: &crate::models::SourceFile) -> Ve
     module
 }
 
-fn normalize_root(mut target: Vec<String>, package: &str) -> Vec<String> {
-    if target.first().is_some_and(|root| root == CRATE_ROOT) {
+fn normalize_root(
+    mut target: Vec<String>,
+    package: &str,
+    local_root: Option<&syn::File>,
+) -> Vec<String> {
+    let Some(root) = target.first() else {
+        return target;
+    };
+    if root == CRATE_ROOT {
         target[0] = package.to_owned();
+    } else if let Some(syntax) = local_root {
+        if syntax
+            .items
+            .iter()
+            .any(|item| matches!(item, syn::Item::Mod(module) if module.ident == root))
+        {
+            target.insert(0, package.to_owned());
+        }
     }
     target
 }
@@ -57,12 +76,12 @@ pub(crate) fn use_paths(tree: &syn::UseTree) -> Vec<Vec<String>> {
 
 #[derive(Default)]
 struct ReferenceVisitor {
-    references: Vec<(Vec<String>, usize)>,
-    seen: BTreeSet<(Vec<String>, usize)>,
+    references: Vec<(Vec<String>, usize, bool)>,
+    seen: BTreeSet<(Vec<String>, usize, bool)>,
 }
 
 impl ReferenceVisitor {
-    fn push(&mut self, target: Vec<String>, line: usize) {
+    fn push(&mut self, target: Vec<String>, line: usize, absolute: bool) {
         if target.is_empty()
             || target
                 .first()
@@ -70,8 +89,8 @@ impl ReferenceVisitor {
         {
             return;
         }
-        if self.seen.insert((target.clone(), line)) {
-            self.references.push((target, line));
+        if self.seen.insert((target.clone(), line, absolute)) {
+            self.references.push((target, line, absolute));
         }
     }
 
@@ -82,6 +101,7 @@ impl ReferenceVisitor {
                     self.push(
                         value.split(PATH_SEPARATOR).map(str::to_owned).collect(),
                         line_index + 1,
+                        false,
                     );
                 }
             }
@@ -92,7 +112,11 @@ impl ReferenceVisitor {
 impl<'ast> Visit<'ast> for ReferenceVisitor {
     fn visit_item_use(&mut self, node: &'ast syn::ItemUse) {
         for target in use_paths(&node.tree) {
-            self.push(target, node.use_token.span.start().line);
+            self.push(
+                target,
+                node.use_token.span.start().line,
+                node.leading_colon.is_some(),
+            );
         }
     }
 
@@ -102,7 +126,11 @@ impl<'ast> Visit<'ast> for ReferenceVisitor {
             .iter()
             .map(|segment| segment.ident.to_string())
             .collect::<Vec<_>>();
-        self.push(target, node.span().start().line);
+        self.push(
+            target,
+            node.span().start().line,
+            node.leading_colon.is_some(),
+        );
         syn::visit::visit_path(self, node);
     }
 }

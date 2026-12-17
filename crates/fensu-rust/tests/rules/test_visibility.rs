@@ -104,6 +104,18 @@ fn given_visibility_fixtures_when_checking_then_reports_expected_codes() {
             expected_violation_codes: vec!["RSL105"],
         },
         test_types::CheckRepoTestCase {
+            description: "bare root imports in ordinary crates retain their existing policy",
+            repo_files: vec![
+                test_types::RepoFile {
+                    path: "crates/example/src/lib.rs".to_owned(),
+                    contents: "#![forbid(unsafe_code)]\n\nuse reading::main::read_value::read_value;\n\nmod reading;\n".to_owned(),
+                },
+                helpers::main_module("reading", "pub(crate) mod read_value;\n"),
+                helpers::entry("reading", "read_value", "read_value"),
+            ],
+            expected_violation_codes: vec!["RSL105"],
+        },
+        test_types::CheckRepoTestCase {
             description: "an external-domain importer earns public entry visibility",
             repo_files: vec![
                 helpers::main_module("reading", "pub(crate) mod read_value;\n"),
