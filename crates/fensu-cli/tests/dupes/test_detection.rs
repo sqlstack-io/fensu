@@ -6,7 +6,141 @@ use crate::helpers::{
     RUST_UNRELATED, SVELTE_CONFIG, TYPESCRIPT_CONFIG, TYPESCRIPT_EXTRA, TYPESCRIPT_SHORT,
     TYPESCRIPT_TEMPLATE, TYPESCRIPT_UNRELATED, WEB_CALLS, WEB_OTHER_CALLS,
 };
-use crate::test_types::DetectionTestCase;
+use crate::test_types::{DetectionTestCase, RegistrationTestCase};
+
+#[test]
+fn given_module_registration_pairs_when_running_dupes_then_only_declarative_bodies_are_ignored() {
+    let test_cases = [
+        RegistrationTestCase {
+            description: "individual functions, classes and submodules are declarative",
+            body: "module.add_function(wrap_pyfunction!(orders, module)?)?; module.add_class::<Order>()?; module.add_submodule(child)?; Ok(())",
+            expected_categories: &[],
+        },
+        RegistrationTestCase {
+            description: "literal wrapped-function arrays are declarative",
+            body: "add_functions(module, [wrap_pyfunction!(orders, module)?, pyo3::wrap_pyfunction!(billing::summary, module)?,])?; Ok(())",
+            expected_categories: &[],
+        },
+        RegistrationTestCase {
+            description: "an explicit Python-token context is declarative",
+            body: "module.add_function(wrap_pyfunction!(orders, py)?)?; add_functions(module, [wrap_pyfunction!(billing, py)?])?; Ok(())",
+            expected_categories: &[],
+        },
+        RegistrationTestCase {
+            description: "registration into multiple module parameters is declarative",
+            body: "module.add_class::<Order>()?; child.add_class::<Summary>()?; module.add_submodule(&child)?; Ok(())",
+            expected_categories: &[],
+        },
+        RegistrationTestCase {
+            description: "a computed local remains compared",
+            body: "module.add_function(wrap_pyfunction!(orders, module)?)?; let value = compute(); Ok(())",
+            expected_categories: &["renamed"],
+        },
+        RegistrationTestCase {
+            description: "an extra call after a registration list remains compared",
+            body: "add_functions(module, [wrap_pyfunction!(orders, module)?])?; audit(); Ok(())",
+            expected_categories: &["renamed"],
+        },
+        RegistrationTestCase {
+            description: "a loop after a registration list remains compared",
+            body: "add_functions(module, [wrap_pyfunction!(orders, module)?])?; for item in items { audit(item); } Ok(())",
+            expected_categories: &["renamed"],
+        },
+        RegistrationTestCase {
+            description: "a branch after a registration list remains compared",
+            body: "add_functions(module, [wrap_pyfunction!(orders, module)?])?; if enabled { audit(); } Ok(())",
+            expected_categories: &["renamed"],
+        },
+        RegistrationTestCase {
+            description: "a computed function payload remains compared",
+            body: "module.add_function(compute_function()?)?; Ok(())",
+            expected_categories: &["renamed"],
+        },
+        RegistrationTestCase {
+            description: "a computed array element remains compared",
+            body: "add_functions(module, [compute_function()?])?; Ok(())",
+            expected_categories: &["renamed"],
+        },
+        RegistrationTestCase {
+            description: "logic hidden inside wrap_pyfunction remains compared",
+            body: "module.add_function(wrap_pyfunction!({ audit(); orders }, module)?)?; Ok(())",
+            expected_categories: &["renamed"],
+        },
+        RegistrationTestCase {
+            description: "a computed macro module remains compared",
+            body: "module.add_function(wrap_pyfunction!(orders, compute_module())?)?; Ok(())",
+            expected_categories: &["renamed"],
+        },
+        RegistrationTestCase {
+            description: "an unknown macro context remains compared",
+            body: "module.add_function(wrap_pyfunction!(orders, unknown)?)?; Ok(())",
+            expected_categories: &["renamed"],
+        },
+        RegistrationTestCase {
+            description: "an unknown registration receiver remains compared",
+            body: "unrelated.add_class::<Order>()?; Ok(())",
+            expected_categories: &["renamed"],
+        },
+        RegistrationTestCase {
+            description: "a computed method receiver remains compared",
+            body: "compute_module().add_function(wrap_pyfunction!(orders, module)?)?; Ok(())",
+            expected_categories: &["renamed"],
+        },
+        RegistrationTestCase {
+            description: "a computed submodule remains compared",
+            body: "module.add_submodule(compute_module()?)?; Ok(())",
+            expected_categories: &["renamed"],
+        },
+        RegistrationTestCase {
+            description: "unapproved add calls remain compared",
+            body: "module.add(\"context\", compute_context()?)?; Ok(())",
+            expected_categories: &["renamed"],
+        },
+        RegistrationTestCase {
+            description: "a non-Ok final expression remains compared",
+            body: "module.add_function(wrap_pyfunction!(orders, module)?)?; finish()",
+            expected_categories: &["renamed"],
+        },
+        RegistrationTestCase {
+            description: "identical non-registration bodies remain compared",
+            body: "audit(); record(); Ok(())",
+            expected_categories: &["renamed"],
+        },
+    ];
+    for test_case in test_cases {
+        let repository = tempfile::tempdir().expect("temporary repository");
+        write(repository.path().join("fensu.toml"), RUST_CONFIG);
+        for name in ["orders", "billing"] {
+            write(
+                repository.path().join(format!("crates/shop/src/{name}.rs")),
+                &format!(
+                    "pub fn register_{name}(py: Python<'_>, module: &Bound<'_, PyModule>, child: &Bound<'_, PyModule>) -> PyResult<()> {{ {} }}",
+                    test_case.body
+                ),
+            );
+        }
+
+        let output = run_dupes(repository.path(), &["--json", "--min-tokens", "1"]);
+        let found = links(&json_report(&output));
+
+        assert_eq!(
+            output.status.code(),
+            Some(0),
+            "{}: {}",
+            test_case.description,
+            text(&output.stderr)
+        );
+        assert_eq!(
+            found
+                .iter()
+                .map(|(_, _, category)| category.as_str())
+                .collect::<Vec<_>>(),
+            test_case.expected_categories,
+            "{}: {found:?}",
+            test_case.description
+        );
+    }
+}
 
 #[test]
 fn given_seeded_clones_per_language_when_running_dupes_then_categories_and_exclusions_hold() {

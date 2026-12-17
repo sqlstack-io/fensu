@@ -6,6 +6,12 @@ pub(crate) struct DetectionTestCase {
     pub(crate) expected_absent: &'static [&'static str],
 }
 
+pub(crate) struct RegistrationTestCase {
+    pub(crate) description: &'static str,
+    pub(crate) body: &'static str,
+    pub(crate) expected_categories: &'static [&'static str],
+}
+
 pub(crate) struct CommandOutputTestCase {
     pub(crate) description: &'static str,
     pub(crate) config: String,
