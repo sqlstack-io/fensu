@@ -7,6 +7,8 @@ from fensu.config.types import AnalyzerId
 from fensu.rules.authoring.models import RuleConstraint, RuleOption, RuleSpec
 from fensu.rules.authoring.types import ExecutionOwner, Family, RuleKind, Threshold
 
+_OPT_IN_IMPLEMENTATIONS: frozenset[str] = frozenset({"RSL107"})
+
 _IMPLEMENTATION_CODES: tuple[str, ...] = (
     "RSA103",
     "RSH001",
@@ -282,7 +284,7 @@ def rust_rules() -> tuple[RuleSpec, ...]:
             kind=RuleKind.PACK,
             pack=RUST_RULE_PACK,
             implementation_code=implementation,
-            enabled_by_default=implementation != "RSL107",
+            enabled_by_default=implementation not in _OPT_IN_IMPLEMENTATIONS,
             options=_OPTIONS.get(implementation, ()),
             constraints=_CONSTRAINTS.get(implementation, ()),
             thresholds=_THRESHOLDS.get(implementation, ()),
