@@ -15,6 +15,7 @@ from fensu.rules.testing._helpers.validation import resolved_scope_root, scope_n
 from fensu.rules.testing.constants import (
     FALLBACK_RUNTIME_ROOT,
     MINIMUM_SOURCE_PATH_PARTS,
+    PYTHON_FILE_SUFFIX,
     SOURCE_PATH_PART,
     TEST_PATH_PART,
     TOOLING_PATH_PART,
@@ -74,6 +75,8 @@ def _scope_roots(
     for support_file in test_case.files:
         support_path: PurePosixPath = PurePosixPath(support_file.path)
         if support_path.is_relative_to(PurePosixPath(primary_root)):
+            continue
+        if len(support_path.parts) == 1 and support_path.suffix != PYTHON_FILE_SUFFIX:
             continue
         support_scope, support_root = _support_scope_root(support_file=support_file)
         roots_by_scope[support_scope].add(support_root)

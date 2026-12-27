@@ -315,6 +315,34 @@ fragment (`contracts`, `roles`, `rule_exceptions`, `rule_ignores`,
 disables) statically visible `RuleCase` instances in a `pytest.mark.parametrize`
 list calling `evaluate_rule`.
 
+### Rust and Svelte cases
+
+A custom rule on a Rust or Svelte target is tested the same way: give the
+`RuleCase` a `.rs` or `.svelte` path. `evaluate_rule` then writes the case to a
+synthetic repository and runs the native `fensu check` command on it, so the rule
+sees the same `ctx.rust` or `ctx.web` facts it sees in a real check, and these
+cases count toward `FFR707`:
+
+```python
+RuleCase(
+    description="unchecked function faults",
+    path="src/lib.rs",
+    source="pub fn unchecked_total() -> u32 { 2 }\n",
+    expected_fault_count=1,
+)
+```
+
+- Rust cases need `cargo` on `PATH`. Without a `Cargo.toml` `RuleFile`, the
+  harness writes a single-package manifest whose library is the case's `path`.
+- Supporting `files` may be any file type, such as `Cargo.toml`, more `.rs`
+  sources, or `svelte.config.js`.
+- The rule must be defined at module level. Its source file is copied into the
+  synthetic repository and loaded with the other rules in that file, so import
+  helpers by absolute module name.
+- `rule_exceptions`, `rule_ignores`, and `custom_rule_registrations` apply only
+  to Python cases, and `RuleResult.dependencies` is empty for Rust and Svelte
+  cases. `fensu.toml` and `.fensu-harness/rules/` are reserved for the harness.
+
 ## Keeping custom rules cacheable
 
 Selecting any custom rule disables [`fensu check` caching](/cli/check#caching) by

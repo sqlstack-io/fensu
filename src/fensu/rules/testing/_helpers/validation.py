@@ -5,9 +5,14 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import PurePosixPath
 
+from fensu.config.types import AnalyzerId
 from fensu.discovery.types import ScopeName
 from fensu.rules.testing.constants import (
     CURRENT_PATH_PART,
+    HARNESS_CONFIG_NAME,
+    HARNESS_RULES_DIRECTORY,
+    HOSTED_ANALYZER_BY_SUFFIX,
+    HOSTED_UNSUPPORTED_CONFIG_KEYS,
     MINIMUM_SOURCE_PATH_PARTS,
     PARENT_PATH_PART,
     PYTHON_FILE_SUFFIX,
@@ -43,7 +48,8 @@ def validate_rule_case(*, test_case: RuleCase) -> None:
     if type(test_case.expected_fault_count) is not int or test_case.expected_fault_count < 0:
         raise RuleHarnessError("RuleCase expected_fault_count must be a non-negative integer.")
     _ = scope_name(test_case.scope)
-    primary_path: PurePosixPath = python_path(value=test_case.path, owner="RuleCase path")
+    primary_path: PurePosixPath = primary_case_path(value=test_case.path)
+    hosted: bool = hosted_analyzer(path=primary_path) is not None
     scope_root: PurePosixPath = resolved_scope_root(test_case=test_case)
     if not primary_path.is_relative_to(scope_root):
         raise RuleHarnessError(
@@ -59,7 +65,11 @@ def validate_rule_case(*, test_case: RuleCase) -> None:
             raise RuleHarnessError("RuleCase files must contain only RuleFile instances.")
         if not isinstance(support_file.source, str):
             raise RuleHarnessError("RuleFile source must be a string.")
-        support_path: PurePosixPath = python_path(value=support_file.path, owner="RuleFile path")
+        support_path: PurePosixPath = (
+            _repository_path(value=support_file.path, owner="RuleFile path")
+            if hosted
+            else python_path(value=support_file.path, owner="RuleFile path")
+        )
         if support_path == primary_path:
             raise RuleHarnessError(
                 f"RuleFile path collides with the primary RuleCase path: {support_file.path}."
@@ -68,6 +78,46 @@ def validate_rule_case(*, test_case: RuleCase) -> None:
             raise RuleHarnessError(f"Duplicate RuleFile path: {support_file.path}.")
         support_paths.add(support_path)
     validate_config_fragment(config=test_case.config)
+    if hosted:
+        _validate_hosted_case(test_case=test_case, support_paths=support_paths)
+    if hosted and test_case.config is not None:
+        unsupported: set[str] = set(test_case.config) & HOSTED_UNSUPPORTED_CONFIG_KEYS
+        if unsupported:
+            names: str = ", ".join(sorted(unsupported))
+            raise RuleHarnessError(
+                f"RuleCase config key(s) {names} apply only to Python cases; "
+                "check Rust and Svelte exceptions with fensu check."
+            )
+
+
+def _validate_hosted_case(*, test_case: RuleCase, support_paths: set[PurePosixPath]) -> None:
+    if test_case.custom_rule_registrations:
+        raise RuleHarnessError("RuleCase custom_rule_registrations apply only to Python cases.")
+    for support_path in support_paths:
+        if support_path == PurePosixPath(HARNESS_CONFIG_NAME) or support_path.is_relative_to(
+            HARNESS_RULES_DIRECTORY
+        ):
+            raise RuleHarnessError(
+                f"RuleFile path {support_path.as_posix()} is reserved for the harness."
+            )
+
+
+def hosted_analyzer(*, path: PurePosixPath) -> AnalyzerId | None:
+    """Return the native analyzer that owns a Rust or Svelte primary path."""
+
+    return dict(HOSTED_ANALYZER_BY_SUFFIX).get(path.suffix)
+
+
+def primary_case_path(*, value: object) -> PurePosixPath:
+    """Validate the primary path of a Python, Rust, or Svelte rule case."""
+
+    path: PurePosixPath = _repository_path(value=value, owner="RuleCase path")
+    if path.suffix != PYTHON_FILE_SUFFIX and hosted_analyzer(path=path) is None:
+        suffixes: str = ", ".join(suffix for suffix, _ in HOSTED_ANALYZER_BY_SUFFIX)
+        raise RuleHarnessError(
+            f"RuleCase path must end in {PYTHON_FILE_SUFFIX}, {suffixes}: {value}."
+        )
+    return path
 
 
 def scope_name(value: object) -> ScopeName:
@@ -85,7 +135,7 @@ def resolved_scope_root(*, test_case: RuleCase) -> PurePosixPath:
 
     if test_case.scope_root is not None:
         return directory_path(value=test_case.scope_root, owner="RuleCase scope_root")
-    path: PurePosixPath = python_path(value=test_case.path, owner="RuleCase path")
+    path: PurePosixPath = primary_case_path(value=test_case.path)
     scope: ScopeName = scope_name(test_case.scope)
     if (
         scope is ScopeName.ROOT
