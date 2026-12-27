@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.33.4](https://github.com/sqlstack-io/fensu/compare/v0.33.3...v0.33.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* **rust:** recognize qualified tests and root test helpers ([#169](https://github.com/sqlstack-io/fensu/issues/169)) ([7eb7810](https://github.com/sqlstack-io/fensu/commit/7eb781055ad4ab7e92ffd3a2ed36e94fb8cff945))
+
 ## [0.33.3](https://github.com/sqlstack-io/fensu/compare/v0.33.2...v0.33.3) (2026-12-27)
 
 
