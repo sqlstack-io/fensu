@@ -339,8 +339,9 @@ RuleCase(
 - The rule must be defined at module level. Its source file is copied into the
   synthetic repository and loaded with the other rules in that file, so import
   helpers by absolute module name.
-- `rule_exceptions` and `rule_ignores` apply only to Python cases, and
-  `RuleResult.dependencies` is empty for Rust and Svelte cases.
+- `rule_exceptions`, `rule_ignores`, and `custom_rule_registrations` apply only
+  to Python cases, and `RuleResult.dependencies` is empty for Rust and Svelte
+  cases. `fensu.toml` and `.fensu-harness/rules/` are reserved for the harness.
 
 ## Keeping custom rules cacheable
 

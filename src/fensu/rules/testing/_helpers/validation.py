@@ -9,6 +9,8 @@ from fensu.config.types import AnalyzerId
 from fensu.discovery.types import ScopeName
 from fensu.rules.testing.constants import (
     CURRENT_PATH_PART,
+    HARNESS_CONFIG_NAME,
+    HARNESS_RULES_DIRECTORY,
     HOSTED_ANALYZER_BY_SUFFIX,
     HOSTED_UNSUPPORTED_CONFIG_KEYS,
     MINIMUM_SOURCE_PATH_PARTS,
@@ -76,6 +78,8 @@ def validate_rule_case(*, test_case: RuleCase) -> None:
             raise RuleHarnessError(f"Duplicate RuleFile path: {support_file.path}.")
         support_paths.add(support_path)
     validate_config_fragment(config=test_case.config)
+    if hosted:
+        _validate_hosted_case(test_case=test_case, support_paths=support_paths)
     if hosted and test_case.config is not None:
         unsupported: set[str] = set(test_case.config) & HOSTED_UNSUPPORTED_CONFIG_KEYS
         if unsupported:
@@ -83,6 +87,18 @@ def validate_rule_case(*, test_case: RuleCase) -> None:
             raise RuleHarnessError(
                 f"RuleCase config key(s) {names} apply only to Python cases; "
                 "check Rust and Svelte exceptions with fensu check."
+            )
+
+
+def _validate_hosted_case(*, test_case: RuleCase, support_paths: set[PurePosixPath]) -> None:
+    if test_case.custom_rule_registrations:
+        raise RuleHarnessError("RuleCase custom_rule_registrations apply only to Python cases.")
+    for support_path in support_paths:
+        if support_path == PurePosixPath(HARNESS_CONFIG_NAME) or support_path.is_relative_to(
+            HARNESS_RULES_DIRECTORY
+        ):
+            raise RuleHarnessError(
+                f"RuleFile path {support_path.as_posix()} is reserved for the harness."
             )
 
 

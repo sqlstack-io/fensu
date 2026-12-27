@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -18,6 +19,7 @@ from fensu.rules.authoring.models import Fault, RuleSpec
 from fensu.rules.testing.constants import (
     CARGO_MANIFEST_NAME,
     FENSU_EXECUTABLE_NAME,
+    HARNESS_CONFIG_NAME,
     HARNESS_RESPONSE_ENVIRONMENT_VARIABLE,
     HARNESS_RULES_DIRECTORY,
     HARNESS_TARGET_NAME,
@@ -49,7 +51,7 @@ def evaluate_hosted_rule(
     ):
         (repo_root / CARGO_MANIFEST_NAME).write_text(
             '[package]\nname = "fensu-harness"\nversion = "0.1.0"\nedition = "2021"\n\n'
-            f"[lib]\npath = {json.dumps(test_case.path)}\n",
+            f"[lib]\npath = {_toml_value(value=test_case.path)}\n",
             encoding="utf-8",
         )
     target: dict[str, object] = {
@@ -63,7 +65,7 @@ def evaluate_hosted_rule(
     }
     if rule_options is not None:
         target["rule_options"] = {rule.code: dict(rule_options)}
-    (repo_root / "fensu.toml").write_text(
+    (repo_root / HARNESS_CONFIG_NAME).write_text(
         f"[targets.{HARNESS_TARGET_NAME}]\n"
         + "".join(
             f"{json.dumps(key)} = {_toml_value(value=value)}\n" for key, value in target.items()
@@ -152,8 +154,10 @@ def _fensu_executable() -> str:
 def _toml_value(*, value: object) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
-    if isinstance(value, int | float | str):
+    if isinstance(value, int) or (isinstance(value, float) and math.isfinite(value)):
         return json.dumps(value)
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False).replace("\x7f", "\\u007f")
     if isinstance(value, Mapping):
         entries: str = ", ".join(
             f"{json.dumps(str(key))} = {_toml_value(value=item)}" for key, item in value.items()
