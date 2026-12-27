@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import replace
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
 from fensu.config.models import Config
+from fensu.config.types import AnalyzerId
 from fensu.discovery.main.discover_files import discover_files
 from fensu.discovery.models import DiscoveredTree
 from fensu.evaluation.main.evaluate import evaluate
@@ -16,12 +17,13 @@ from fensu.rules.authoring.main._resolve_rule_spec import resolve_rule_spec
 from fensu.rules.authoring.models import RuleSpec
 from fensu.rules.authoring.types import RuleCheck
 from fensu.rules.catalog.main._check_module_use import check_uses_module
+from fensu.rules.testing._helpers.hosted import evaluate_hosted_rule
 from fensu.rules.testing._helpers.remapping import remap_rule_result
 from fensu.rules.testing._helpers.repository import (
     build_harness_config,
     write_harness_repository,
 )
-from fensu.rules.testing._helpers.validation import validate_rule_case
+from fensu.rules.testing._helpers.validation import hosted_analyzer, validate_rule_case
 from fensu.rules.testing.models import RuleCase, RuleResult
 
 
@@ -44,6 +46,21 @@ def evaluate_rule(
         rule=resolved_rule,
         rule_options=rule_options,
     )
+    analyzer: AnalyzerId | None = hosted_analyzer(path=PurePosixPath(test_case.path))
+    if analyzer is not None:
+        with TemporaryDirectory(prefix="fensu-rule-") as directory:
+            hosted_root: Path = Path(directory).resolve()
+            write_harness_repository(
+                repo_root=hosted_root / "repository", test_case=test_case, config=config
+            )
+            return evaluate_hosted_rule(
+                rule=resolved_rule,
+                test_case=test_case,
+                config=config,
+                analyzer=analyzer,
+                rule_options=rule_options,
+                directory=hosted_root,
+            )
     with TemporaryDirectory(prefix="fensu-rule-") as directory:
         repo_root: Path = Path(directory).resolve()
         write_harness_repository(repo_root=repo_root, test_case=test_case, config=config)

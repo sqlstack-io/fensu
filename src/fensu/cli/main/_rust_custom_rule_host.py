@@ -9,6 +9,7 @@ from typing import TextIO
 
 from fensu.cli._helpers.rust_custom_rule_host import build_rust_custom_response
 from fensu.cli.constants import RUST_CUSTOM_HOST_PROTOCOL_VERSION
+from fensu.rules.testing.main.record_harness_response import record_harness_response
 
 
 def run_rust_custom_rule_protocol(*, stdin: TextIO = sys.stdin, stdout: TextIO = sys.stdout) -> int:
@@ -28,6 +29,7 @@ def run_rust_custom_rule_protocol(*, stdin: TextIO = sys.stdin, stdout: TextIO =
             "payload": None,
             "messages": [],
         }
+    record_harness_response(response=response)
     json.dump(response, stdout, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
     stdout.write("\n")
     return 0
