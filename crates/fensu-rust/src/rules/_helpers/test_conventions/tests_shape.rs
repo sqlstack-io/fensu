@@ -5,6 +5,7 @@ use syn::visit::Visit;
 use crate::constants;
 use crate::models;
 use crate::rules::_helpers::test_conventions::test_case_arrays;
+use crate::rules::_helpers::test_conventions::tests_layout::has_test_attribute;
 use crate::types::FileKind;
 
 /// Check function-level test shape rules for one test file.
@@ -301,11 +302,4 @@ fn expression_mentions(expression: &syn::Expr, name: &str) -> bool {
     };
     visitor.visit_expr(expression);
     visitor.found
-}
-
-fn has_test_attribute(item_fn: &syn::ItemFn) -> bool {
-    item_fn
-        .attrs
-        .iter()
-        .any(|attribute| attribute.path().is_ident("test"))
 }

@@ -24,7 +24,9 @@ pub(crate) fn check_common(
             remediation: "name the module after the capability it owns",
         }));
     }
-    if file.file_name() == constants::HELPERS_FILE && !file.relative.contains("/tests/") {
+    if file.file_name() == constants::HELPERS_FILE
+        && !file.has_directory(constants::TESTS_DIRECTORY)
+    {
         violations.push(models::Violation::new(models::ViolationRequest {
             code: "RSR202",
             path: file.relative_path(),

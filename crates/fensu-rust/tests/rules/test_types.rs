@@ -2,6 +2,18 @@
 
 use fensu_rust::models::RustPolicy;
 
+pub(crate) struct TestAttributeTestCase {
+    pub(crate) description: &'static str,
+    pub(crate) attribute: &'static str,
+    pub(crate) expected_codes: &'static [&'static str],
+}
+
+pub(crate) struct TestHelperPlacementTestCase {
+    pub(crate) description: &'static str,
+    pub(crate) prefix: &'static str,
+    pub(crate) expected_findings: &'static [(&'static str, &'static str)],
+}
+
 pub(crate) struct PyO3BoundaryTestCase {
     pub(crate) description: &'static str,
     pub(crate) repo_files: Vec<RepoFile>,
