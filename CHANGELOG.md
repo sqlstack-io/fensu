@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.33.3](https://github.com/sqlstack-io/fensu/compare/v0.33.2...v0.33.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **rules:** run Rust and Svelte rule cases through the native CLI ([#167](https://github.com/sqlstack-io/fensu/issues/167)) ([15f9ee2](https://github.com/sqlstack-io/fensu/commit/15f9ee23841d8d09f63166fcaaca738cdeaf0226))
+
 ## [0.33.2](https://github.com/sqlstack-io/fensu/compare/v0.33.1...v0.33.2) (2026-12-17)
 
 
