@@ -252,9 +252,12 @@ fn field_name(field: &syn::Field) -> Option<String> {
     field.ident.as_ref().map(|ident| ident.to_string())
 }
 
-fn has_test_attribute(item_fn: &syn::ItemFn) -> bool {
-    item_fn
-        .attrs
-        .iter()
-        .any(|attribute| attribute.path().is_ident("test"))
+pub(crate) fn has_test_attribute(item_fn: &syn::ItemFn) -> bool {
+    item_fn.attrs.iter().any(|attribute| {
+        attribute
+            .path()
+            .segments
+            .last()
+            .is_some_and(|segment| segment.ident == constants::TEST_ATTRIBUTE)
+    })
 }

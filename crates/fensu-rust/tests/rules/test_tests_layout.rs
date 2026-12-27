@@ -4,6 +4,168 @@ use crate::helpers;
 use crate::test_types;
 
 #[test]
+fn given_test_attributes_when_checking_then_layout_and_shape_agree() {
+    let test_cases = [
+        test_types::TestAttributeTestCase {
+            description: "bare test",
+            attribute: "#[test]",
+            expected_codes: &["RST302"],
+        },
+        test_types::TestAttributeTestCase {
+            description: "Tokio test",
+            attribute: "#[tokio::test]",
+            expected_codes: &["RST302"],
+        },
+        test_types::TestAttributeTestCase {
+            description: "Tokio test with arguments",
+            attribute: "#[tokio::test(flavor = \"current_thread\")]",
+            expected_codes: &["RST302"],
+        },
+        test_types::TestAttributeTestCase {
+            description: "async-std test",
+            attribute: "#[async_std::test]",
+            expected_codes: &["RST302"],
+        },
+        test_types::TestAttributeTestCase {
+            description: "Actix Web test",
+            attribute: "#[actix_web::test]",
+            expected_codes: &["RST302"],
+        },
+        test_types::TestAttributeTestCase {
+            description: "absolute test path",
+            attribute: "#[::tokio::test]",
+            expected_codes: &["RST302"],
+        },
+        test_types::TestAttributeTestCase {
+            description: "non-test Tokio attribute",
+            attribute: "#[tokio::main]",
+            expected_codes: &["RST103"],
+        },
+        test_types::TestAttributeTestCase {
+            description: "test word outside final segment",
+            attribute: "#[test_support::fixture]",
+            expected_codes: &["RST103"],
+        },
+        test_types::TestAttributeTestCase {
+            description: "conditional attribute is not expanded",
+            attribute: "#[cfg_attr(test, tokio::test)]",
+            expected_codes: &["RST103"],
+        },
+        test_types::TestAttributeTestCase {
+            description: "shared function without attribute",
+            attribute: "",
+            expected_codes: &["RST103"],
+        },
+    ];
+    for test_case in test_cases {
+        let fixture = test_types::CheckRepoTestCase {
+            description: test_case.description,
+            repo_files: vec![
+                test_types::RepoFile {
+                    path: "crates/example/src/rules/mod.rs".to_owned(),
+                    contents: String::new(),
+                },
+                test_types::RepoFile {
+                    path: "crates/example/tests/rules/test_checking.rs".to_owned(),
+                    contents: format!("{}\nasync fn checks_value() {{}}\n", test_case.attribute),
+                },
+            ],
+            expected_violation_codes: Vec::new(),
+        };
+        let root = helpers::write_temp_repo(&fixture);
+        let codes = helpers::collect_violation_codes(&root);
+        helpers::remove_temp_repo(&root);
+        let actual_codes = codes
+            .into_iter()
+            .filter(|code| matches!(*code, "RST103" | "RST302"))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            actual_codes, test_case.expected_codes,
+            "{}",
+            test_case.description
+        );
+    }
+}
+
+#[test]
+fn given_test_helpers_when_checking_then_root_and_nested_packages_agree() {
+    let test_cases = [
+        test_types::TestHelperPlacementTestCase {
+            description: "root package",
+            prefix: "",
+            expected_findings: &[
+                ("RSR202", "src/latest_tests/helpers.rs"),
+                ("RST103", "tests/workbench/cache/test_checking.rs"),
+            ],
+        },
+        test_types::TestHelperPlacementTestCase {
+            description: "nested crate",
+            prefix: "crates/example/",
+            expected_findings: &[
+                ("RSR202", "crates/example/src/latest_tests/helpers.rs"),
+                (
+                    "RST103",
+                    "crates/example/tests/workbench/cache/test_checking.rs",
+                ),
+            ],
+        },
+    ];
+    for test_case in test_cases {
+        let prefix = test_case.prefix;
+        let fixture = test_types::CheckRepoTestCase {
+            description: test_case.description,
+            repo_files: vec![
+                test_types::RepoFile {
+                    path: format!("{prefix}Cargo.toml"),
+                    contents: "[package]\nname = 'example'\nversion = '0.1.0'\nedition = '2021'\n"
+                        .to_owned(),
+                },
+                test_types::RepoFile {
+                    path: format!("{prefix}src/lib.rs"),
+                    contents: String::new(),
+                },
+                test_types::RepoFile {
+                    path: format!("{prefix}tests/workbench/cache/helpers.rs"),
+                    contents: "fn shared_value() -> usize { 1 }\n".to_owned(),
+                },
+                test_types::RepoFile {
+                    path: format!("{prefix}tests/workbench/cache/test_checking.rs"),
+                    contents: "fn misplaced_helper() -> usize { 1 }\n".to_owned(),
+                },
+                test_types::RepoFile {
+                    path: format!("{prefix}src/latest_tests/helpers.rs"),
+                    contents: String::new(),
+                },
+            ],
+            expected_violation_codes: vec!["RSR202", "RST103"],
+        };
+        let root = helpers::write_temp_repo_verbatim(&fixture);
+        let violations = helpers::check_repository(&root);
+        helpers::remove_temp_repo(&root);
+        let actual = violations
+            .iter()
+            .filter(|violation| matches!(violation.code, "RSR202" | "RST103"))
+            .map(|violation| {
+                (
+                    violation.code,
+                    violation.path.to_string_lossy().into_owned(),
+                )
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            actual,
+            test_case
+                .expected_findings
+                .iter()
+                .map(|(code, path)| (*code, (*path).to_owned()))
+                .collect::<Vec<_>>(),
+            "{}",
+            test_case.description
+        );
+    }
+}
+
+#[test]
 fn given_test_layout_fixtures_when_checking_then_reports_expected_codes() {
     let test_cases = [
         test_types::CheckRepoTestCase {

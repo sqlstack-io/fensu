@@ -107,6 +107,7 @@ pub const SOURCE_DIRECTORY: &str = "src";
 pub(crate) const CURRENT_PATH_SEGMENT: &str = ".";
 pub(crate) const PARENT_PATH_SEGMENT: &str = "..";
 pub const TESTS_DIRECTORY: &str = "tests";
+pub(crate) const TEST_ATTRIBUTE: &str = "test";
 pub const BIN_DIRECTORY: &str = "bin";
 pub const CARGO_MANIFEST_FILE: &str = "Cargo.toml";
 pub const CARGO_LOCK_FILE: &str = "Cargo.lock";

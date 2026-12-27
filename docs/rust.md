@@ -28,6 +28,21 @@ Use `select`, `warn`, `ignore`, `rule_exceptions`, and
 `rule_ignores` as for other analyzers. Rust exceptions identify an exact `.rs` file or
 `Cargo.toml`, and `.rs` exceptions can be narrowed to named items.
 
+## Organize test functions and helpers
+
+Put integration tests under `tests/<area>/` and shared functions in that area's
+`helpers.rs`. Nested areas such as `tests/workbench/cache/helpers.rs` work in both
+repository-root packages and workspace member crates. `FPRST103` reports shared functions
+left in test topic files; `FPRSR202` allows `helpers.rs` beneath a `tests` directory,
+including `src/<domain>/tests/`, but still bans it in production directories.
+
+Test layout and shape rules recognize directly written attributes whose final path
+segment is `test`: `#[test]`, `#[tokio::test]`, `#[async_std::test]` and
+`#[actix_web::test]`, including attributes with arguments. Recognized functions must
+still meet the same test naming and case-driven shape rules. Recognition checks the
+attribute spelling only; it does not resolve renamed imports, expand `cfg_attr` or
+prove that a macro registers a runtime test.
+
 ## Keep Python kwargs out of Rust calls
 
 Enable `FPRSL107` to require non-test Rust callers to use typed functions instead of
